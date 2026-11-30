@@ -5,7 +5,9 @@ from pathlib import Path
 
 
 def replace_recipe_field(recipe: str, pattern: str, value: str) -> str:
-    updated, count = re.subn(pattern, lambda _: value, recipe, flags=re.MULTILINE | re.DOTALL)
+    updated, count = re.subn(
+        pattern, lambda _: value, recipe, flags=re.MULTILINE | re.DOTALL
+    )
     if count != 1:
         raise SystemExit(f"Unexpected Alpine OpenSSL recipe field: {pattern}")
     return updated
@@ -15,7 +17,9 @@ def main() -> None:
     snapshot = "openssl-563be06b621a23409ec96a53c92ac3b65096817c"
     upstream = Path("APKBUILD.upstream").read_text()
     recipe = replace_recipe_field(
-        upstream, r"^pkgver=3\.5\.9\n_abiver=.*?\npkgrel=1$", "pkgver=3.5.10_pre20261130\n_abiver=3\npkgrel=0"
+        upstream,
+        r"^pkgver=3\.5\.9\n_abiver=.*?\npkgrel=1$",
+        "pkgver=3.5.10_pre20261130\n_abiver=3\npkgrel=0",
     )
     # The upstream snapshot already contains the OpenSSL fixes in the distro's patch list.
     recipe = replace_recipe_field(
