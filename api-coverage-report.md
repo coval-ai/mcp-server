@@ -17,9 +17,9 @@ updates a PR only when coverage actually changes.
 | Operations reached by MCP tools | 43 |
 | Reviewed gaps | 165 |
 | Client operations | 44 |
-| Published request fields on covered operations | 121 |
+| Published request fields on covered operations | 122 |
 | Request fields the MCP client sends | 83 |
-| Reviewed request-field gaps | 38 |
+| Reviewed request-field gaps | 39 |
 
 Catalog: https://api.coval.dev/v1/openapi
 
@@ -277,5 +277,6 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /test-cases expected_output_json`
 - `POST /test-cases expected_output_str`
 - `POST /test-cases script_turns`
+- `POST /test-sets prompt`
 - `POST /test-sets tags`
 - `POST /test-sets test_cases`
