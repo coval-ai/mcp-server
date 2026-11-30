@@ -4,8 +4,8 @@ FROM alpine:3.24.2 AS node-base
 # Node Alpine image includes this runtime; do not silently run a foreign binary.
 ARG TARGETARCH
 RUN test "$TARGETARCH" = amd64
-ADD --checksum=sha256:4fd7c15fdc930ea48cf144bb302ce30a76c81920e36473d087720d0810efe1cd \
-    https://nodejs.org/dist/v26.12.1/node-v26.12.1-linux-x64-musl.tar.xz /tmp/node.tar.xz
+ADD --checksum=sha256:c2ade3fc8a670f0b110eb68c020026daf1ac57b4fceed1ca471106fc144d8720 \
+    https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64-musl.tar.xz /tmp/node.tar.xz
 RUN apk upgrade --no-cache \
     && apk add --no-cache libstdc++ libatomic ca-certificates \
     && apk add --no-cache --virtual .extract-deps xz \
@@ -14,7 +14,7 @@ RUN apk upgrade --no-cache \
     && apk del .extract-deps \
     && addgroup -g 1000 node \
     && adduser -u 1000 -G node -s /bin/sh -D node \
-    && node -e 'if (process.versions.openssl !== "3.5.9" || process.versions.undici !== "8.12.2") process.exit(1)'
+    && node -e 'if (process.versions.openssl !== "3.5.9" || process.versions.undici !== "8.12.4") process.exit(1)'
 
 FROM node-base AS build
 
