@@ -34,6 +34,16 @@ def main() -> None:
         f"34288462f50c50f624bfb7820f7307f6fcb33805692dc242320f6824a9e44a6d2ef515e01bd2a6f067c6eae96000bd4075db4b5b4ffeb8d51354007b93997ed1  {snapshot}.tar.gz\n"
         'b2541075148fd5af4552d34158deb1a325f5adced90626dc03fd126f47323cde949b15b2657523c34b26530b322312a43bd42ada7295b4f2dd1d3b5d11892c62  auxv.patch\n"',
     )
+    # abuild validates pkg-config versions as Alpine versions. Retain the
+    # upstream prerelease in the compiled code and use Alpine syntax in metadata.
+    install = '\tmake DESTDIR="$pkgdir" install'
+    recipe = replace_recipe_field(
+        recipe,
+        r'^\tmake DESTDIR="\$pkgdir" install$',
+        install
+        + "\n\t"
+        + r"""sed -i 's|^Version: 3\.5\.10-dev$|Version: '"$pkgver"'|' "$pkgdir"/usr/lib/pkgconfig/*.pc""",
+    )
     Path("APKBUILD").write_text(recipe)
 
 
