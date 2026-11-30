@@ -8,10 +8,10 @@
 
 [snapshot]
 catalog_url = "https://api.coval.dev/v1/openapi"
-reviewed_at = "2026-11-25"
+reviewed_at = "2026-11-30"
 published_operations = 208
 mcp_supported_operations = 43
-published_request_fields = 121
+published_request_fields = 122
 mcp_modeled_request_fields = 83
 
 [[known_gap]]
@@ -749,6 +749,11 @@ reason = "`create_test_case` does not accept this field."
 operation = "POST /test-cases"
 field = "script_turns"
 reason = "`create_test_case` does not accept this field."
+
+[[known_field_gap]]
+operation = "POST /test-sets"
+field = "prompt"
+reason = "Shared simulator instructions are outside the create_test_set input contract. This tool leaves the prompt unset."
 
 [[known_field_gap]]
 operation = "POST /test-sets"
