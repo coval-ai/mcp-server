@@ -25,8 +25,8 @@ on:
 permissions:
   contents: read
   issues: write
-  # Lists the open rolling PR to comment on when hand commits are present.
-  pull-requests: read
+  # Comment on the open rolling PR when hand commits are present.
+  pull-requests: write
 
 concurrency:
   group: weekly-api-parity-pr
