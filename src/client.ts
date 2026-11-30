@@ -264,6 +264,7 @@ export class CovalApiClient {
     display_name: string;
     slug?: string;
     description?: string;
+    prompt?: string;
     test_set_type?: string;
     test_set_metadata?: Record<string, unknown>;
     parameters?: Record<string, unknown>;

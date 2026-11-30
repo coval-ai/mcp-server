@@ -17,8 +17,8 @@ updates a PR only when coverage actually changes.
 | Operations reached by MCP tools | 43 |
 | Reviewed gaps | 165 |
 | Client operations | 44 |
-| Published request fields on covered operations | 121 |
-| Request fields the MCP client sends | 83 |
+| Published request fields on covered operations | 122 |
+| Request fields the MCP client sends | 84 |
 | Reviewed request-field gaps | 38 |
 
 Catalog: https://api.coval.dev/v1/openapi
