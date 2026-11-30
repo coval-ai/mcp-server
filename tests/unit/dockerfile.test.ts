@@ -2,25 +2,27 @@ import fs from 'node:fs';
 
 describe('MCP production image base layer', () => {
   const dockerfile = fs.readFileSync('Dockerfile', 'utf8');
+  const nodeBase = dockerfile.slice(dockerfile.indexOf('AS node-base'), dockerfile.indexOf('AS npm-base'));
   const runtimeStage = dockerfile.slice(dockerfile.indexOf('AS runtime'));
 
-  it('applies Alpine security updates in the runtime stage', () => {
-    // node:22-alpine lags Alpine's OpenSSL patches until Docker Hub respins the base, so the
-    // image has to pull libcrypto3/libssl3 forward itself on every build.
-    expect(runtimeStage).toContain('apk upgrade --no-cache');
-  });
-
-  it('upgrades before installing production dependencies', () => {
-    const upgradeStep = runtimeStage.indexOf('apk upgrade');
-    const installStep = runtimeStage.indexOf('npm ci --omit=dev');
+  it('applies Alpine security updates before installing the pinned OpenSSL packages', () => {
+    const upgradeStep = nodeBase.indexOf('apk upgrade --no-cache');
+    const installStep = nodeBase.indexOf('apk add --no-cache');
     expect(upgradeStep).toBeGreaterThan(-1);
     expect(installStep).toBeGreaterThan(upgradeStep);
   });
 
-  it('keeps Node development headers so bundled-OpenSSL findings stay visible', () => {
-    // Node statically bundles its own OpenSSL. Removing /usr/local/include/node would drop the
-    // only artifact the scanner matches on without patching the binary that terminates TLS,
-    // turning an accepted risk into a silent one.
-    expect(dockerfile).not.toContain('/usr/local/include/node');
+  it('uses the updated base and copies production dependencies without npm in the runtime', () => {
+    expect(dockerfile).toContain('FROM node-base AS runtime');
+    expect(dockerfile).toContain('FROM npm-base AS production-dependencies\nRUN npm ci --omit=dev');
+    expect(runtimeStage).toContain('COPY --from=production-dependencies /app/node_modules ./node_modules');
+    expect(runtimeStage).not.toMatch(/\b(npm|apk)\s+(ci|add|upgrade)\b/);
+  });
+
+  it('installs tracked OpenSSL packages and verifies the actual Node linkage and version', () => {
+    expect(nodeBase).toContain('/runtime-packages/libcrypto3-');
+    expect(nodeBase).toContain('/runtime-packages/libssl3-');
+    expect(nodeBase).toContain('process.config.variables.node_shared_openssl, true');
+    expect(nodeBase).toContain('process.versions.openssl, "3.5.10-dev"');
   });
 });
