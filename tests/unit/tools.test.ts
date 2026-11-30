@@ -86,7 +86,7 @@ describe('registerAllTools', () => {
       ],
       ['list_test_sets', ['filter', 'order_by', 'page_size', 'page_token']],
       ['get_test_set', ['test_set_id']],
-      ['create_test_set', ['description', 'display_name', 'test_set_type']],
+      ['create_test_set', ['description', 'display_name', 'prompt', 'test_set_type']],
       [
         'list_test_cases',
         ['order_by', 'page_size', 'page_token', 'test_set_id'],

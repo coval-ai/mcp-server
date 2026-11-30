@@ -6,6 +6,9 @@ import {
   StrictPaginationInputSchema,
 } from './common.js';
 
+const TEST_SET_PROMPT_DESCRIPTION =
+  'Optional instructions shared by every test case in the set. They are prepended to each test case prompt in the simulator system prompt.';
+
 export const ListTestSetsInputSchema = StrictPaginationInputSchema.extend({}).describe(
   'Input for listing test sets'
 );
@@ -38,6 +41,13 @@ export const CreateTestSetInputSchema = z.object({
     .max(4000)
     .optional()
     .describe('Description of the test set'),
+  prompt: z
+    .string()
+    .trim()
+    .min(1)
+    .max(12000)
+    .optional()
+    .describe(TEST_SET_PROMPT_DESCRIPTION),
   test_set_type: z
     .enum(['DEFAULT', 'SCENARIO', 'TRANSCRIPT', 'WORKFLOW'])
     .optional()
@@ -56,6 +66,7 @@ export const LegacyCreateTestSetInputSchema = z.object({
     .optional()
     .describe('URL-friendly identifier (auto-generated if not provided)'),
   description: z.string().optional().describe('Description of the test set'),
+  prompt: z.string().optional().describe(TEST_SET_PROMPT_DESCRIPTION),
   test_set_type: z
     .string()
     .optional()
