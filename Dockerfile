@@ -1,32 +1,31 @@
 FROM alpine:3.24.2 AS node-base
 
-# The hosted image is linux/amd64. Use the upstream musl build until the official
-# Node Alpine image includes this runtime; do not silently run a foreign binary.
+# Alpine's Node package links against the OpenSSL packages tracked in the image.
 ARG TARGETARCH
-RUN test "$TARGETARCH" = amd64
-ADD --checksum=sha256:c2ade3fc8a670f0b110eb68c020026daf1ac57b4fceed1ca471106fc144d8720 \
-    https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64-musl.tar.xz /tmp/node.tar.xz
-RUN apk upgrade --no-cache \
-    && apk add --no-cache libstdc++ libatomic ca-certificates \
-    && apk add --no-cache --virtual .extract-deps xz \
-    && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
-    && rm /tmp/node.tar.xz \
-    && apk del .extract-deps \
+RUN test "$TARGETARCH" = amd64 \
+    && apk upgrade --no-cache \
+    && apk add --no-cache \
+        libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
+        nodejs-current=26.13.1-r0 ca-certificates \
     && addgroup -g 1000 node \
     && adduser -u 1000 -G node -s /bin/sh -D node \
-    && node -e 'if (process.versions.openssl !== "3.5.9" || process.versions.undici !== "8.12.4") process.exit(1)'
+    && node -e 'const assert = require("node:assert/strict"); assert.equal(process.config.variables.node_shared_openssl, true); assert.equal(process.versions.node, "26.13.1"); assert.equal(process.versions.openssl, "3.5.10"); assert.equal(process.versions.undici, "8.12.4")'
 
-FROM node-base AS build
-
+FROM node-base AS npm-base
+RUN apk add --no-cache npm=11.12.1-r0
 WORKDIR /app
 COPY package.json package-lock.json ./
+
+FROM npm-base AS build
 RUN npm ci
 COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
 
+FROM npm-base AS production-dependencies
+RUN npm ci --omit=dev
+
 FROM node-base AS runtime
-RUN apk upgrade --no-cache
 
 ARG COVAL_MCP_SOURCE_SHA=unknown
 ARG COVAL_MCP_ENV=local
@@ -38,12 +37,7 @@ ENV NODE_ENV=production \
 LABEL org.opencontainers.image.revision=${COVAL_MCP_SOURCE_SHA}
 WORKDIR /app
 COPY package.json package-lock.json ./
-# The bundled package managers are build-time only -- the container runs `node dist/remote.js`.
-# Dropping them in the same layer keeps their vendored dependencies out of the ECR scan surface.
-RUN npm ci --omit=dev && npm cache clean --force \
-    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
-       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
-       /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v*
+COPY --from=production-dependencies /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --chmod=755 scripts/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
