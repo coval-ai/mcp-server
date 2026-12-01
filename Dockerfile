@@ -1,39 +1,15 @@
-FROM alpine:3.24.2 AS openssl-packages
-
-# Keep Alpine's package layout and install the fixed OpenSSL maintenance snapshot as
-# actual packages, with its prerelease version visible in the runtime package inventory.
-ARG TARGETARCH
-RUN test "$TARGETARCH" = amd64
-RUN apk add --no-cache alpine-sdk perl linux-headers python3
-WORKDIR /package/openssl
-ADD --checksum=sha256:3db5f8f76df5014cc263e59f21c3399766b35c2e4d3cdbf1cbaab5c6138a0c2d \
-    https://raw.githubusercontent.com/alpinelinux/aports/e45fa001e34b089f289562905536e6a371323c10/main/openssl/APKBUILD APKBUILD.upstream
-ADD --checksum=sha256:0b3a36c0f1b3d8e0adcf02c251374ce4d2578b0c9f4b88207bf85c5c1b58c7d8 \
-    https://raw.githubusercontent.com/alpinelinux/aports/e45fa001e34b089f289562905536e6a371323c10/main/openssl/auxv.patch auxv.patch
-ADD --checksum=sha256:441311401af66e9f1b4b38730827ade609669196f91c56b82351a7226b903755 \
-    https://raw.githubusercontent.com/alpinelinux/aports/e45fa001e34b089f289562905536e6a371323c10/main/openssl/openssl-fips.post-install openssl-fips.post-install
-ADD --checksum=sha256:8d8d4a5509a0b7eb1889cc429c8c18d2089b690026183d4305aaf9b9ad249cb5 \
-    https://codeload.github.com/openssl/openssl/tar.gz/563be06b621a23409ec96a53c92ac3b65096817c openssl-563be06b621a23409ec96a53c92ac3b65096817c.tar.gz
-COPY scripts/prepare-openssl-apk.py /tmp/prepare-openssl-apk.py
-RUN python3 /tmp/prepare-openssl-apk.py \
-    && abuild-keygen -a -n -q \
-    && cp /root/.abuild/*.rsa.pub /etc/apk/keys/ \
-    && JOBS="$(nproc)" abuild -F -r -P /packages \
-    && mkdir -p /runtime-packages/keys \
-    && cp /etc/apk/keys/* /runtime-packages/keys/ \
-    && cp /packages/package/x86_64/libcrypto3-3.5.10_pre20261130-r0.apk \
-          /packages/package/x86_64/libssl3-3.5.10_pre20261130-r0.apk /runtime-packages/
-
 FROM alpine:3.24.2 AS node-base
-RUN apk upgrade --no-cache
-RUN --mount=type=bind,from=openssl-packages,source=/runtime-packages,target=/runtime-packages \
-    apk add --no-cache --keys-dir /runtime-packages/keys \
-        /runtime-packages/libcrypto3-3.5.10_pre20261130-r0.apk \
-        /runtime-packages/libssl3-3.5.10_pre20261130-r0.apk \
+
+# Alpine's Node package links against the OpenSSL packages tracked in the image.
+ARG TARGETARCH
+RUN test "$TARGETARCH" = amd64 \
+    && apk upgrade --no-cache \
+    && apk add --no-cache \
+        libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
         nodejs-current=26.13.1-r0 ca-certificates \
     && addgroup -g 1000 node \
     && adduser -u 1000 -G node -s /bin/sh -D node \
-    && node -e 'const assert = require("node:assert/strict"); assert.equal(process.config.variables.node_shared_openssl, true); assert.equal(process.versions.node, "26.13.1"); assert.equal(process.versions.openssl, "3.5.10-dev"); assert.equal(process.versions.undici, "8.12.4")'
+    && node -e 'const assert = require("node:assert/strict"); assert.equal(process.config.variables.node_shared_openssl, true); assert.equal(process.versions.node, "26.13.1"); assert.equal(process.versions.openssl, "3.5.10"); assert.equal(process.versions.undici, "8.12.4")'
 
 FROM node-base AS npm-base
 RUN apk add --no-cache npm=11.12.1-r0

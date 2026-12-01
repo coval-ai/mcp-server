@@ -20,9 +20,9 @@ describe('MCP production image base layer', () => {
   });
 
   it('installs tracked OpenSSL packages and verifies the actual Node linkage and version', () => {
-    expect(nodeBase).toContain('/runtime-packages/libcrypto3-');
-    expect(nodeBase).toContain('/runtime-packages/libssl3-');
+    expect(nodeBase).toContain('libcrypto3=3.5.10-r0');
+    expect(nodeBase).toContain('libssl3=3.5.10-r0');
     expect(nodeBase).toContain('process.config.variables.node_shared_openssl, true');
-    expect(nodeBase).toContain('process.versions.openssl, "3.5.10-dev"');
+    expect(nodeBase).toContain('process.versions.openssl, "3.5.10"');
   });
 });
