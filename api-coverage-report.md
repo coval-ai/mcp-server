@@ -12,10 +12,10 @@ updates a PR only when coverage actually changes.
 
 | Metric | Value |
 | --- | ---: |
-| Reconciliation status | ACTION REQUIRED |
+| Reconciliation status | PASS |
 | Published operations | 210 |
 | Operations reached by MCP tools | 43 |
-| Reviewed gaps | 165 |
+| Reviewed gaps | 167 |
 | Client operations | 44 |
 | Published request fields on covered operations | 122 |
 | Request fields the MCP client sends | 84 |
@@ -25,8 +25,7 @@ Catalog: https://api.coval.dev/v1/openapi
 
 ## New published operations without MCP tools
 
-- `GET /review-projects/{project_id}/review-form/answers:lookup`
-- `POST /review-projects/{project_id}/review-form/answers:save`
+- None.
 
 ## Reviewed gaps no longer present
 
@@ -50,7 +49,7 @@ Catalog: https://api.coval.dev/v1/openapi
 
 ## Coverage snapshot mismatches
 
-- `published_operations: recorded 208, current 210`
+- None.
 
 ## Client-only operations
 
