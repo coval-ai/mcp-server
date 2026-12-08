@@ -12,8 +12,8 @@ updates a PR only when coverage actually changes.
 
 | Metric | Value |
 | --- | ---: |
-| Reconciliation status | PASS |
-| Published operations | 208 |
+| Reconciliation status | ACTION REQUIRED |
+| Published operations | 210 |
 | Operations reached by MCP tools | 43 |
 | Reviewed gaps | 165 |
 | Client operations | 44 |
@@ -25,7 +25,8 @@ Catalog: https://api.coval.dev/v1/openapi
 
 ## New published operations without MCP tools
 
-- None.
+- `GET /review-projects/{project_id}/review-form/answers:lookup`
+- `POST /review-projects/{project_id}/review-form/answers:save`
 
 ## Reviewed gaps no longer present
 
@@ -49,7 +50,7 @@ Catalog: https://api.coval.dev/v1/openapi
 
 ## Coverage snapshot mismatches
 
-- None.
+- `published_operations: recorded 208, current 210`
 
 ## Client-only operations
 
@@ -140,6 +141,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `GET /review-projects/{project_id}/insights`
 - `GET /review-projects/{project_id}/metric-agreement`
 - `GET /review-projects/{project_id}/progress`
+- `GET /review-projects/{project_id}/review-form/answers:lookup`
 - `GET /run-templates/{run_template_id}`
 - `GET /runs/tags`
 - `GET /simulations/{simulation_id}/attributes/{attribute_name}`
@@ -212,6 +214,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /review-annotations:withMetricOutputs`
 - `POST /review-projects`
 - `POST /review-projects/disagreement-state`
+- `POST /review-projects/{project_id}/review-form/answers:save`
 - `POST /run-templates`
 - `POST /tags`
 - `POST /test-sets/{test_set_id}/agents:add`
