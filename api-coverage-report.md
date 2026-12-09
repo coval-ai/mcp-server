@@ -13,9 +13,9 @@ updates a PR only when coverage actually changes.
 | Metric | Value |
 | --- | ---: |
 | Reconciliation status | PASS |
-| Published operations | 208 |
+| Published operations | 210 |
 | Operations reached by MCP tools | 43 |
-| Reviewed gaps | 165 |
+| Reviewed gaps | 167 |
 | Client operations | 44 |
 | Published request fields on covered operations | 122 |
 | Request fields the MCP client sends | 84 |
@@ -140,6 +140,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `GET /review-projects/{project_id}/insights`
 - `GET /review-projects/{project_id}/metric-agreement`
 - `GET /review-projects/{project_id}/progress`
+- `GET /review-projects/{project_id}/review-form/answers:lookup`
 - `GET /run-templates/{run_template_id}`
 - `GET /runs/tags`
 - `GET /simulations/{simulation_id}/attributes/{attribute_name}`
@@ -212,6 +213,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /review-annotations:withMetricOutputs`
 - `POST /review-projects`
 - `POST /review-projects/disagreement-state`
+- `POST /review-projects/{project_id}/review-form/answers:save`
 - `POST /run-templates`
 - `POST /tags`
 - `POST /test-sets/{test_set_id}/agents:add`
