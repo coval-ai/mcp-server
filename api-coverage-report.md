@@ -12,35 +12,20 @@ updates a PR only when coverage actually changes.
 
 | Metric | Value |
 | --- | ---: |
-| Reconciliation status | ACTION REQUIRED |
+| Reconciliation status | PASS |
 | Published operations | 226 |
 | Operations reached by MCP tools | 43 |
-| Reviewed gaps | 167 |
+| Reviewed gaps | 183 |
 | Client operations | 44 |
 | Published request fields on covered operations | 124 |
 | Request fields the MCP client sends | 84 |
-| Reviewed request-field gaps | 38 |
+| Reviewed request-field gaps | 40 |
 
 Catalog: https://api.coval.dev/v1/openapi
 
 ## New published operations without MCP tools
 
-- `DELETE /review-projects/{project_id}/review-form/options/{option_id}`
-- `DELETE /review-projects/{project_id}/review-form/questions/{question_id}`
-- `GET /review-projects/{project_id}/review-form`
-- `GET /review-projects/{project_id}/review-form/answers`
-- `GET /review-projects/{project_id}/review-form:export`
-- `PATCH /review-projects/{project_id}/review-form/options/{option_id}`
-- `PATCH /review-projects/{project_id}/review-form/questions/{question_id}`
-- `POST /review-projects/{project_id}/review-form/options`
-- `POST /review-projects/{project_id}/review-form/options/{option_id}/undelete`
-- `POST /review-projects/{project_id}/review-form/options:merge`
-- `POST /review-projects/{project_id}/review-form/options:reorder`
-- `POST /review-projects/{project_id}/review-form/questions`
-- `POST /review-projects/{project_id}/review-form/questions/{question_id}/undelete`
-- `POST /review-projects/{project_id}/review-form/questions:purgeDeleted`
-- `POST /review-projects/{project_id}/review-form/questions:reorder`
-- `POST /review-projects/{project_id}/review-form:import`
+- None.
 
 ## Reviewed gaps no longer present
 
@@ -64,8 +49,7 @@ Catalog: https://api.coval.dev/v1/openapi
 
 ## Coverage snapshot mismatches
 
-- `published_operations: recorded 210, current 226`
-- `published_request_fields: recorded 122, current 124`
+- None.
 
 ## Client-only operations
 
@@ -259,8 +243,7 @@ Catalog: https://api.coval.dev/v1/openapi
 
 ## New published request fields the MCP client drops
 
-- `POST /agents resource_key`
-- `POST /test-sets resource_key`
+- None.
 
 ## Reviewed request-field gaps no longer present
 

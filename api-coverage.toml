@@ -9,9 +9,9 @@
 [snapshot]
 catalog_url = "https://api.coval.dev/v1/openapi"
 reviewed_at = "2026-11-30"
-published_operations = 210
+published_operations = 226
 mcp_supported_operations = 43
-published_request_fields = 122
+published_request_fields = 124
 mcp_modeled_request_fields = 84
 
 [[known_gap]]
@@ -579,6 +579,70 @@ operation = "POST /review-projects/{project_id}/review-form/answers:save"
 reason = "Saving review-form answers replaces the full answer set and can clear it. It needs a dedicated tool contract for intentional replacement and reviewer selection."
 
 [[known_gap]]
+operation = "GET /review-projects/{project_id}/review-form"
+reason = "The Human Review tools expose project discovery and conversation submission, not form definitions."
+
+[[known_gap]]
+operation = "GET /review-projects/{project_id}/review-form/answers"
+reason = "Project-wide answer listing needs a separate tool contract for reviewer filtering and pagination."
+
+[[known_gap]]
+operation = "GET /review-projects/{project_id}/review-form:export"
+reason = "Exporting a reusable form document is a project administration workflow outside the Human Review tools."
+
+[[known_gap]]
+operation = "POST /review-projects/{project_id}/review-form:import"
+reason = "Import changes a project's form and needs a dedicated tool with explicit document and project selection."
+
+[[known_gap]]
+operation = "POST /review-projects/{project_id}/review-form/questions"
+reason = "Creating questions belongs to form authoring, outside the Human Review tool workflow."
+
+[[known_gap]]
+operation = "PATCH /review-projects/{project_id}/review-form/questions/{question_id}"
+reason = "Editing form questions needs a tool contract for question selection and partial updates."
+
+[[known_gap]]
+operation = "DELETE /review-projects/{project_id}/review-form/questions/{question_id}"
+reason = "No MCP tool deletes resources."
+
+[[known_gap]]
+operation = "POST /review-projects/{project_id}/review-form/questions/{question_id}/undelete"
+reason = "Question restoration is out of scope until form management tools are exposed."
+
+[[known_gap]]
+operation = "POST /review-projects/{project_id}/review-form/questions:purgeDeleted"
+reason = "Permanently removing deleted questions is outside the MCP tool set."
+
+[[known_gap]]
+operation = "POST /review-projects/{project_id}/review-form/questions:reorder"
+reason = "Reordering questions changes the form tree and requires a dedicated form authoring tool."
+
+[[known_gap]]
+operation = "POST /review-projects/{project_id}/review-form/options"
+reason = "Creating answer options belongs to form authoring, outside the Human Review tool workflow."
+
+[[known_gap]]
+operation = "PATCH /review-projects/{project_id}/review-form/options/{option_id}"
+reason = "Editing answer options needs a dedicated form authoring tool."
+
+[[known_gap]]
+operation = "DELETE /review-projects/{project_id}/review-form/options/{option_id}"
+reason = "No MCP tool deletes resources."
+
+[[known_gap]]
+operation = "POST /review-projects/{project_id}/review-form/options/{option_id}/undelete"
+reason = "Option restoration is out of scope until form management tools are exposed."
+
+[[known_gap]]
+operation = "POST /review-projects/{project_id}/review-form/options:merge"
+reason = "Merging options requires deliberate source and destination option selection in a form management tool."
+
+[[known_gap]]
+operation = "POST /review-projects/{project_id}/review-form/options:reorder"
+reason = "Reordering answer options requires question selection and an ordered list in a form management tool."
+
+[[known_gap]]
 operation = "POST /run-templates"
 reason = "Outside the curated MCP tool set; run-template tools cover list."
 
@@ -617,6 +681,16 @@ reason = "Outside the curated MCP tool set; no workspace tools are exposed."
 [[known_gap]]
 operation = "POST /workspaces/{workspace_id}/archive"
 reason = "Outside the curated MCP tool set; no workspace tools are exposed."
+
+[[known_field_gap]]
+operation = "POST /agents"
+field = "resource_key"
+reason = "The create tool does not expose keyed desired-state writes that can update existing agents."
+
+[[known_field_gap]]
+operation = "POST /test-sets"
+field = "resource_key"
+reason = "Keyed writes can replace a test set's entire ordered case list, which the create tool does not expose."
 
 [[known_field_gap]]
 operation = "PATCH /agents/{agent_id}"
