@@ -13,13 +13,13 @@ updates a PR only when coverage actually changes.
 | Metric | Value |
 | --- | ---: |
 | Reconciliation status | PASS |
-| Published operations | 210 |
+| Published operations | 226 |
 | Operations reached by MCP tools | 43 |
-| Reviewed gaps | 167 |
+| Reviewed gaps | 183 |
 | Client operations | 44 |
-| Published request fields on covered operations | 122 |
+| Published request fields on covered operations | 124 |
 | Request fields the MCP client sends | 84 |
-| Reviewed request-field gaps | 38 |
+| Reviewed request-field gaps | 40 |
 
 Catalog: https://api.coval.dev/v1/openapi
 
@@ -74,6 +74,8 @@ Catalog: https://api.coval.dev/v1/openapi
 - `DELETE /reports/{report_id}`
 - `DELETE /review-annotations/{annotation_id}`
 - `DELETE /review-projects/{project_id}`
+- `DELETE /review-projects/{project_id}/review-form/options/{option_id}`
+- `DELETE /review-projects/{project_id}/review-form/questions/{question_id}`
 - `DELETE /run-templates/{run_template_id}`
 - `DELETE /runs/{run_id}`
 - `DELETE /scheduled-runs/{scheduled_run_id}`
@@ -140,7 +142,10 @@ Catalog: https://api.coval.dev/v1/openapi
 - `GET /review-projects/{project_id}/insights`
 - `GET /review-projects/{project_id}/metric-agreement`
 - `GET /review-projects/{project_id}/progress`
+- `GET /review-projects/{project_id}/review-form`
+- `GET /review-projects/{project_id}/review-form/answers`
 - `GET /review-projects/{project_id}/review-form/answers:lookup`
+- `GET /review-projects/{project_id}/review-form:export`
 - `GET /run-templates/{run_template_id}`
 - `GET /runs/tags`
 - `GET /simulations/{simulation_id}/attributes/{attribute_name}`
@@ -173,6 +178,8 @@ Catalog: https://api.coval.dev/v1/openapi
 - `PATCH /personas/{persona_id}`
 - `PATCH /reports/{report_id}`
 - `PATCH /review-projects/{project_id}`
+- `PATCH /review-projects/{project_id}/review-form/options/{option_id}`
+- `PATCH /review-projects/{project_id}/review-form/questions/{question_id}`
 - `PATCH /run-templates/{run_template_id}`
 - `PATCH /runs/{run_id}`
 - `PATCH /tags/{tag_id}`
@@ -214,6 +221,15 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /review-projects`
 - `POST /review-projects/disagreement-state`
 - `POST /review-projects/{project_id}/review-form/answers:save`
+- `POST /review-projects/{project_id}/review-form/options`
+- `POST /review-projects/{project_id}/review-form/options/{option_id}/undelete`
+- `POST /review-projects/{project_id}/review-form/options:merge`
+- `POST /review-projects/{project_id}/review-form/options:reorder`
+- `POST /review-projects/{project_id}/review-form/questions`
+- `POST /review-projects/{project_id}/review-form/questions/{question_id}/undelete`
+- `POST /review-projects/{project_id}/review-form/questions:purgeDeleted`
+- `POST /review-projects/{project_id}/review-form/questions:reorder`
+- `POST /review-projects/{project_id}/review-form:import`
 - `POST /run-templates`
 - `POST /tags`
 - `POST /test-sets/{test_set_id}/agents:add`
@@ -261,6 +277,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /agents customer_agent_id`
 - `POST /agents language`
 - `POST /agents metric_ids`
+- `POST /agents resource_key`
 - `POST /agents tags`
 - `POST /agents test_set_ids`
 - `POST /agents workflows`
@@ -279,5 +296,6 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /test-cases expected_output_json`
 - `POST /test-cases expected_output_str`
 - `POST /test-cases script_turns`
+- `POST /test-sets resource_key`
 - `POST /test-sets tags`
 - `POST /test-sets test_cases`
