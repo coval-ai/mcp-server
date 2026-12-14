@@ -1,7 +1,24 @@
 import fs from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 describe('MCP production image qualification', () => {
   const workflow = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
+
+  it('keeps failure reconciliation eligible but stops it when the run is cancelled', () => {
+    const gate = workflow.split('\n  switchboard_gate:\n')[1];
+    expect(gate).toBeDefined();
+    const condition = gate.match(/^    if: (.+)$/m)?.[1];
+    expect(condition).toBeDefined();
+    for (const cancelled of [false, true]) {
+      for (const result of ['success', 'failure', 'cancelled', 'skipped']) {
+        expect(runInNewContext(condition!, {
+          always: () => true,
+          cancelled: () => cancelled,
+          needs: { test: { result }, build: { result } },
+        })).toBe(!cancelled);
+      }
+    }
+  });
 
   it('qualifies the exact image built from the checked-out revision', () => {
     expect(workflow).toContain('--label "org.opencontainers.image.revision=${GITHUB_SHA}"');
