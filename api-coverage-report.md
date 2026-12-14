@@ -13,9 +13,9 @@ updates a PR only when coverage actually changes.
 | Metric | Value |
 | --- | ---: |
 | Reconciliation status | PASS |
-| Published operations | 226 |
+| Published operations | 228 |
 | Operations reached by MCP tools | 43 |
-| Reviewed gaps | 183 |
+| Reviewed gaps | 185 |
 | Client operations | 44 |
 | Published request fields on covered operations | 124 |
 | Request fields the MCP client sends | 84 |
@@ -186,6 +186,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `PATCH /test-sets/{test_set_id}`
 - `PATCH /webhooks/{webhook_id}`
 - `PATCH /workspaces/{workspace_id}`
+- `POST /agents/{agent_id}/deployments`
 - `POST /agents/{agent_id}/duplicate`
 - `POST /agents/{agent_id}/mutations`
 - `POST /agents/{agent_id}/versions/{version_id}/revert`
@@ -193,6 +194,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /alerts/{alert_id}/test-evaluate`
 - `POST /api-keys`
 - `POST /audio:upload`
+- `POST /clustering-runs/{run_id}/queryReplay`
 - `POST /conversation-python-analyses`
 - `POST /conversations/simulated/{simulation_id}/resimulate`
 - `POST /conversations/simulated:rerunMetrics`
