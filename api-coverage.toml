@@ -8,8 +8,8 @@
 
 [snapshot]
 catalog_url = "https://api.coval.dev/v1/openapi"
-reviewed_at = "2026-11-30"
-published_operations = 226
+reviewed_at = "2026-12-14"
+published_operations = 228
 mcp_supported_operations = 43
 published_request_fields = 124
 mcp_modeled_request_fields = 84
@@ -885,6 +885,14 @@ reason = "Outside the curated MCP tool set; no tool reads retained schema-3 clus
 [[known_gap]]
 operation = "GET /clustering-runs/{run_id}"
 reason = "Outside the curated MCP tool set; no tool reads retained schema-3 clustering results with their integrity, missing-result and expiry semantics."
+
+[[known_gap]]
+operation = "POST /clustering-runs/{run_id}/queryReplay"
+reason = "No saved-clustering tool queries a pinned replay in an explicit workspace. This read-only operation needs a dedicated range, grouping and filter contract."
+
+[[known_gap]]
+operation = "POST /agents/{agent_id}/deployments"
+reason = "No MCP tool records production deployments or marks findings live. The deployment caller supplies the shipped version or commit and retries the same record until processing completes."
 
 [[known_gap]]
 operation = "GET /metrics/catalog"
