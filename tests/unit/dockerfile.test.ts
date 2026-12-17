@@ -12,6 +12,11 @@ describe('MCP production image base layer', () => {
     expect(installStep).toBeGreaterThan(upgradeStep);
   });
 
+  it('requires the patched BusyBox and SQLite packages in the shared Node layer', () => {
+    expect(nodeBase).toContain("'busybox>=1.37.0-r34'");
+    expect(nodeBase).toContain("'sqlite-libs>=3.54.1-r1'");
+  });
+
   it('uses the updated base and copies production dependencies without npm in the runtime', () => {
     expect(dockerfile).toContain('FROM node-base AS runtime');
     expect(dockerfile).toContain('FROM npm-base AS production-dependencies\nRUN npm ci --omit=dev');

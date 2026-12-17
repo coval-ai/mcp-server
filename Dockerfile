@@ -5,6 +5,7 @@ ARG TARGETARCH
 RUN test "$TARGETARCH" = amd64 \
     && apk upgrade --no-cache \
     && apk add --no-cache \
+        'busybox>=1.37.0-r34' 'sqlite-libs>=3.54.1-r1' \
         libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
         nodejs-current=26.13.1-r0 ca-certificates \
     && addgroup -g 1000 node \
