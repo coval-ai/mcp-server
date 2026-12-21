@@ -12,8 +12,8 @@ updates a PR only when coverage actually changes.
 
 | Metric | Value |
 | --- | ---: |
-| Reconciliation status | PASS |
-| Published operations | 228 |
+| Reconciliation status | ACTION REQUIRED |
+| Published operations | 229 |
 | Operations reached by MCP tools | 43 |
 | Reviewed gaps | 185 |
 | Client operations | 44 |
@@ -25,7 +25,7 @@ Catalog: https://api.coval.dev/v1/openapi
 
 ## New published operations without MCP tools
 
-- None.
+- `POST /clustering-runs/{run_id}/queryReplayMembers`
 
 ## Reviewed gaps no longer present
 
@@ -49,7 +49,7 @@ Catalog: https://api.coval.dev/v1/openapi
 
 ## Coverage snapshot mismatches
 
-- None.
+- `published_operations: recorded 228, current 229`
 
 ## Client-only operations
 
@@ -195,6 +195,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /api-keys`
 - `POST /audio:upload`
 - `POST /clustering-runs/{run_id}/queryReplay`
+- `POST /clustering-runs/{run_id}/queryReplayMembers`
 - `POST /conversation-python-analyses`
 - `POST /conversations/simulated/{simulation_id}/resimulate`
 - `POST /conversations/simulated:rerunMetrics`
