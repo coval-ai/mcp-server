@@ -8,10 +8,10 @@
 
 [snapshot]
 catalog_url = "https://api.coval.dev/v1/openapi"
-reviewed_at = "2026-12-14"
-published_operations = 228
+reviewed_at = "2026-12-22"
+published_operations = 229
 mcp_supported_operations = 43
-published_request_fields = 124
+published_request_fields = 126
 mcp_modeled_request_fields = 84
 
 [[known_gap]]
@@ -734,6 +734,11 @@ reason = "`update_agent` does not accept this field."
 
 [[known_field_gap]]
 operation = "PATCH /test-cases/{test_case_id}"
+field = "agent_response_wait_timeout_seconds"
+reason = "`update_test_case` does not expose the agent response wait timeout. Null selects the backend default, zero waits within the simulation limit, and omission keeps the current value."
+
+[[known_field_gap]]
+operation = "PATCH /test-cases/{test_case_id}"
 field = "expected_output_json"
 reason = "`update_test_case` does not accept this field."
 
@@ -819,6 +824,11 @@ reason = "`create_run` does not accept this field."
 
 [[known_field_gap]]
 operation = "POST /test-cases"
+field = "agent_response_wait_timeout_seconds"
+reason = "`create_test_case` does not expose the agent response wait timeout. Omission and null select the backend default, and zero waits within the simulation limit."
+
+[[known_field_gap]]
+operation = "POST /test-cases"
 field = "expected_output_json"
 reason = "`create_test_case` does not accept this field."
 
@@ -889,6 +899,10 @@ reason = "Outside the curated MCP tool set; no tool reads retained schema-3 clus
 [[known_gap]]
 operation = "POST /clustering-runs/{run_id}/queryReplay"
 reason = "No saved-clustering tool queries a pinned replay in an explicit workspace. This read-only operation needs a dedicated range, grouping and filter contract."
+
+[[known_gap]]
+operation = "POST /clustering-runs/{run_id}/queryReplayMembers"
+reason = "No MCP tool lists members of a pinned replay in an explicit workspace. The read-only operation uses membership filters and query-bound pagination."
 
 [[known_gap]]
 operation = "POST /agents/{agent_id}/deployments"
