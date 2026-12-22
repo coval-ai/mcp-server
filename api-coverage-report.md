@@ -13,13 +13,13 @@ updates a PR only when coverage actually changes.
 | Metric | Value |
 | --- | ---: |
 | Reconciliation status | PASS |
-| Published operations | 228 |
+| Published operations | 229 |
 | Operations reached by MCP tools | 43 |
-| Reviewed gaps | 185 |
+| Reviewed gaps | 186 |
 | Client operations | 44 |
-| Published request fields on covered operations | 124 |
+| Published request fields on covered operations | 126 |
 | Request fields the MCP client sends | 84 |
-| Reviewed request-field gaps | 40 |
+| Reviewed request-field gaps | 42 |
 
 Catalog: https://api.coval.dev/v1/openapi
 
@@ -195,6 +195,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /api-keys`
 - `POST /audio:upload`
 - `POST /clustering-runs/{run_id}/queryReplay`
+- `POST /clustering-runs/{run_id}/queryReplayMembers`
 - `POST /conversation-python-analyses`
 - `POST /conversations/simulated/{simulation_id}/resimulate`
 - `POST /conversations/simulated:rerunMetrics`
@@ -272,6 +273,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `PATCH /review-annotations/{id} annotations`
 - `PATCH /review-annotations/{id} assignee`
 - `PATCH /review-annotations/{id} priority`
+- `PATCH /test-cases/{id} agent_response_wait_timeout_seconds`
 - `PATCH /test-cases/{id} expected_output_json`
 - `PATCH /test-cases/{id} expected_output_str`
 - `PATCH /test-cases/{id} test_set_id`
@@ -295,6 +297,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /runs config_overrides`
 - `POST /runs mutation_id`
 - `POST /runs mutation_ids`
+- `POST /test-cases agent_response_wait_timeout_seconds`
 - `POST /test-cases expected_output_json`
 - `POST /test-cases expected_output_str`
 - `POST /test-cases script_turns`
