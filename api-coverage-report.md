@@ -13,9 +13,9 @@ updates a PR only when coverage actually changes.
 | Metric | Value |
 | --- | ---: |
 | Reconciliation status | PASS |
-| Published operations | 229 |
+| Published operations | 230 |
 | Operations reached by MCP tools | 43 |
-| Reviewed gaps | 186 |
+| Reviewed gaps | 187 |
 | Client operations | 44 |
 | Published request fields on covered operations | 126 |
 | Request fields the MCP client sends | 84 |
@@ -193,6 +193,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /alerts`
 - `POST /alerts/{alert_id}/test-evaluate`
 - `POST /api-keys`
+- `POST /api-keys/revoke`
 - `POST /audio:upload`
 - `POST /clustering-runs/{run_id}/queryReplay`
 - `POST /clustering-runs/{run_id}/queryReplayMembers`

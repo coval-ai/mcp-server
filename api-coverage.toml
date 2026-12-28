@@ -8,8 +8,8 @@
 
 [snapshot]
 catalog_url = "https://api.coval.dev/v1/openapi"
-reviewed_at = "2026-12-22"
-published_operations = 229
+reviewed_at = "2026-12-28"
+published_operations = 230
 mcp_supported_operations = 43
 published_request_fields = 126
 mcp_modeled_request_fields = 84
@@ -473,6 +473,10 @@ reason = "Outside the curated MCP tool set; no alert tools are exposed."
 [[known_gap]]
 operation = "POST /api-keys"
 reason = "Outside the curated MCP tool set; no API key tools are exposed."
+
+[[known_gap]]
+operation = "POST /api-keys/revoke"
+reason = "Credential self-revocation is outside the curated MCP tool set. This operation takes no body or key ID and permanently revokes the API key sent with the request."
 
 [[known_gap]]
 operation = "POST /audio:upload"
