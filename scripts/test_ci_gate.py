@@ -26,7 +26,7 @@ class CiGateTests(unittest.TestCase):
         gate = self.workflow["jobs"].get("switchboard_gate", {})
         self.assertEqual(gate.get("name"), "Switchboard Gate")
         self.assertEqual(gate.get("needs"), ["verify", "api-parity"])
-        self.assertEqual(gate.get("if"), "always()")
+        self.assertEqual(gate.get("if"), "always() && !cancelled()")
         step = gate.get("steps", [{}])[0]
         self.assertEqual(
             step.get("env", {}).get("VERIFY_RESULT"), "${{ needs.verify.result }}"
