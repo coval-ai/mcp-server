@@ -46,6 +46,14 @@ function collectRegistrations(
 }
 
 describe('registerAllTools', () => {
+  it('keeps consultation available when notebook writes are disabled', () => {
+    const names: string[] = [];
+    const server = { registerTool: (name: string) => names.push(name) } as unknown as McpServer;
+    registerAllTools(server, new CovalApiClient('example-key'), { includeNotebooks: false });
+    expect(names).toContain('consult_sofia');
+    expect(names).not.toContain('generate_notebook');
+  });
+
   it('defaults unspecified callers such as stdio to standard annotations', () => {
     const { registrations } = collectRegistrations();
 
@@ -189,6 +197,7 @@ describe('registerAllTools', () => {
           'scheduled_run_id',
         ],
       ],
+      ['generate_notebook', ['prompt', 'workspace_id']],
       ['consult_sofia', ['prompt']],
     ]);
     const forbiddenFields = new Set([
@@ -385,11 +394,12 @@ describe('registerAllTools', () => {
           'update_scheduled_run',
           { ...destructiveWriteAnnotations, openWorldHint: true },
         ],
+        ['generate_notebook', additiveWriteAnnotations],
         ['consult_sofia', readOnlyAnnotations],
       ]);
 
       expect([...toolNames].sort()).toEqual([...expectedAnnotations.keys()].sort());
-      expect(toolNames).toHaveLength(40);
+      expect(toolNames).toHaveLength(41);
 
       for (const [name, expected] of expectedAnnotations) {
         const registration = registrations.get(name);

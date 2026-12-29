@@ -29,6 +29,7 @@ export interface CovalMcpServerOptions {
   inputProfile?: ToolInputProfile;
   apiKey?: string;
   includeSofia?: boolean;
+  includeNotebooks?: boolean;
 }
 
 function overviewFor(options: CovalMcpServerOptions): string {
@@ -55,6 +56,7 @@ export function createMcpServer(options: CovalMcpServerOptions = {}): McpServer 
       annotationProfile: options.annotationProfile,
       inputProfile: options.inputProfile,
       includeSofia: options.includeSofia,
+      includeNotebooks: options.includeNotebooks,
     });
   } else {
     server.registerTool(

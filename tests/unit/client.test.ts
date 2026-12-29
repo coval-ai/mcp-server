@@ -363,3 +363,50 @@ function restoreEnvironmentVariable(name: string, value: string | undefined): vo
     process.env[name] = value;
   }
 }
+
+describe('generateNotebook', () => {
+  const grant = {
+    mode: 'generate_notebook',
+    delegation_token: 'one-operation',
+    delegation_url: 'https://sofia.coval.dev/v1/external/delegations',
+  };
+  const saved = {
+    title: 'Failures',
+    notebook_id: 'n1',
+    url: 'https://app.coval.dev/example/workspace/ws/home/notebooks/new?notebook=n1',
+  };
+  const client = new CovalApiClient('example-key', 'https://api.coval.dev/v1');
+
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  it('exchanges workspace authority, sends only the prompt and returns only the receipt', async () => {
+    const send = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(Response.json(grant))
+      .mockResolvedValueOnce(Response.json({ ...saved, chat: ['private'] }));
+    await expect(client.generateNotebook('Review failures', 'ws')).resolves.toEqual(saved);
+    expect(send.mock.calls[0]).toEqual(['https://api.coval.dev/v1/sofia/delegation-token', expect.objectContaining({
+      headers: expect.objectContaining({ 'x-api-key': 'example-key', 'x-coval-workspace-id': 'ws' }),
+      body: JSON.stringify({ client_id: 'coval-mcp', mode: 'generate_notebook' }),
+    })]);
+    expect(send.mock.calls[1]).toEqual([grant.delegation_url, expect.objectContaining({
+      headers: { Authorization: 'Bearer one-operation', 'Content-Type': 'application/json' },
+      redirect: 'error',
+      body: JSON.stringify({ prompt: 'Review failures' }),
+    })]);
+  });
+
+  it.each([{ mode: 'read_only' }, { delegation_url: 'https://other.example/v1/external/delegations' }])(
+    'rejects an incompatible grant before sending the prompt', async (change) => {
+      const send = jest.spyOn(global, 'fetch').mockResolvedValueOnce(Response.json({ ...grant, ...change }));
+      await expect(client.generateNotebook('Review failures', 'ws')).rejects.toMatchObject({ code: 'INVALID_DELEGATION' });
+      expect(send).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('rejects mismatched receipts without retrying creation', async () => {
+    const send = jest.spyOn(global, 'fetch').mockResolvedValueOnce(Response.json(grant))
+      .mockResolvedValueOnce(Response.json({ ...saved, notebook_id: 'other' }));
+    await expect(client.generateNotebook('Review failures', 'ws')).rejects.toMatchObject({ code: 'NOTEBOOK_UNCONFIRMED' });
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+});

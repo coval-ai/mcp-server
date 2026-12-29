@@ -188,7 +188,8 @@ export async function createRemoteApp(): Promise<express.Express> {
 
   const handleMcpRequest =
     (annotationProfile: ToolAnnotationProfile) => async (req: Request, res: Response) => {
-      let apiKey = headerValue(req, 'X-API-Key');
+      const suppliedKey = headerValue(req, 'X-API-Key');
+      let apiKey = suppliedKey;
       try {
         if (!apiKey) {
           if (!managedKeys.isConfigured()) {
@@ -211,6 +212,7 @@ export async function createRemoteApp(): Promise<express.Express> {
           inputProfile: isOpenAi ? 'openai' : 'legacy',
           apiKey,
           includeSofia: true,
+          includeNotebooks: Boolean(suppliedKey),
         });
         try {
           await streamableHttpHandler(server)(req, res);

@@ -72,7 +72,7 @@ interface SofiaDelegationTokenResponse {
   delegation_token: string;
   delegation_url: string;
   expires_at: number;
-  mode: 'read_only';
+  mode: 'read_only' | 'generate_notebook';
 }
 
 export class CovalApiError extends Error {
@@ -681,16 +681,53 @@ export class CovalApiClient {
     };
   }
 
-  private async requestSofiaDelegationToken(sessionId?: string): Promise<SofiaDelegationTokenResponse> {
+  async generateNotebook(prompt: string, workspaceId: string) {
+    const grant = await this.requestSofiaDelegationToken(undefined, workspaceId);
+    if (grant.mode !== 'generate_notebook' || !grant.delegation_token || !grant.delegation_url) {
+      throw new CovalApiError('INVALID_DELEGATION', 'Notebook generation is unavailable');
+    }
+    const endpoint = validateSofiaDelegationUrl(grant.delegation_url, this.baseUrl);
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          Authorization: `Bearer ${grant.delegation_token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ prompt }),
+        signal: AbortSignal.timeout(SOFIA_DELEGATION_TIMEOUT_MS),
+      });
+      if (response.ok) {
+        const { notebook_id, title, url } = await response.json() as Record<string, unknown>;
+        const match = typeof url === 'string' && url.match(
+          /^https:\/\/app(?:-staging)?\.coval\.dev\/[a-zA-Z0-9_-]+\/workspace\/([a-zA-Z0-9_-]+)\/home\/notebooks\/new\?notebook=([a-zA-Z0-9_-]+)$/,
+        );
+        if (
+          match && (match[1] === workspaceId || workspaceId === 'default') &&
+          match[2] === notebook_id && typeof title === 'string' && title.trim()
+        ) {
+          return { notebook_id, title, url };
+        }
+      }
+    } catch {
+      // The server may have saved the notebook even if delivery of its receipt failed.
+    }
+    throw new CovalApiError('NOTEBOOK_UNCONFIRMED', 'Notebook creation could not be confirmed');
+  }
+
+  private async requestSofiaDelegationToken(sessionId?: string, workspaceId?: string): Promise<SofiaDelegationTokenResponse> {
     return this.request<SofiaDelegationTokenResponse>(
       'POST',
       '/sofia/delegation-token',
       {
         client_id: 'coval-mcp',
+        ...(workspaceId ? { mode: 'generate_notebook' } : {}),
         ...(sessionId ? { session_id: sessionId } : {}),
       },
       undefined,
       AbortSignal.timeout(SOFIA_TOKEN_EXCHANGE_TIMEOUT_MS),
+      workspaceId,
     );
   }
 }

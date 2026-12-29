@@ -6,6 +6,7 @@ import { registerTestSetTools } from './test-sets.js';
 import { registerTestCaseTools } from './test-cases.js';
 import { registerMetricTools } from './metrics.js';
 import { registerPersonaTools } from './personas.js';
+import { registerNotebookTool } from './notebook.js';
 import { registerSofiaTools } from './sofia.js';
 import { registerReportTools } from './reports.js';
 import { registerReviewTools } from './human-review.js';
@@ -24,6 +25,7 @@ export function registerAllTools(
     annotationProfile?: ToolAnnotationProfile;
     inputProfile?: ToolInputProfile;
     includeSofia?: boolean;
+    includeNotebooks?: boolean;
   } = {},
 ) {
   const createToolOptions = {
@@ -48,6 +50,7 @@ export function registerAllTools(
   registerReviewTools(server, client);
   registerSchedulingTools(server, client, createToolOptions);
   if (options.includeSofia ?? true) {
+    if (options.includeNotebooks ?? true) registerNotebookTool(server, client, createToolOptions);
     registerSofiaTools(server, client, {
       inputProfile: options.inputProfile,
     });
