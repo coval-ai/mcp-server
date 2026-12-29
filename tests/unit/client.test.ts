@@ -373,7 +373,7 @@ describe('generateNotebook', () => {
   const saved = {
     title: 'Failures',
     notebook_id: 'n1',
-    url: 'https://app.coval.dev/example/workspace/ws/home/notebooks/new?notebook=n1',
+    url: 'https://app.coval.dev/example/workspace/ws/home/notebooks/n1',
   };
   const client = new CovalApiClient('example-key', 'https://api.coval.dev/v1');
 

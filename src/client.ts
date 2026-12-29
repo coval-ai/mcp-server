@@ -701,7 +701,7 @@ export class CovalApiClient {
       if (response.ok) {
         const { notebook_id, title, url } = await response.json() as Record<string, unknown>;
         const match = typeof url === 'string' && url.match(
-          /^https:\/\/app(?:-staging)?\.coval\.dev\/[a-zA-Z0-9_-]+\/workspace\/([a-zA-Z0-9_-]+)\/home\/notebooks\/new\?notebook=([a-zA-Z0-9_-]+)$/,
+          /^https:\/\/app(?:-staging)?\.coval\.dev\/[a-zA-Z0-9_-]+\/workspace\/([a-zA-Z0-9_-]+)\/home\/notebooks\/([a-zA-Z0-9_-]+)$/,
         );
         if (
           match && (match[1] === workspaceId || workspaceId === 'default') &&
