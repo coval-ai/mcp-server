@@ -3,18 +3,22 @@ import {
   PaginationInputSchema,
   ResourceIdSchema,
   StrictPaginationInputSchema,
+  WorkspaceIdSchema,
 } from './common.js';
 
-export const ListRunsInputSchema = StrictPaginationInputSchema.extend({}).describe(
+const workspace = { workspace_id: WorkspaceIdSchema.optional() };
+
+export const ListRunsInputSchema = StrictPaginationInputSchema.extend(workspace).describe(
   'Input for listing evaluation runs'
 );
 
 export const LegacyListRunsInputSchema =
-  PaginationInputSchema.extend({}).describe(
+  PaginationInputSchema.extend(workspace).describe(
     'Input for listing evaluation runs',
   );
 
 export const GetRunInputSchema = z.object({
+  ...workspace,
   run_id: ResourceIdSchema.describe('The unique ID of the run to retrieve.'),
 }).strict();
 

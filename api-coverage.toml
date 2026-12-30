@@ -10,7 +10,7 @@
 catalog_url = "https://api.coval.dev/v1/openapi"
 reviewed_at = "2026-12-30"
 published_operations = 231
-mcp_supported_operations = 43
+mcp_supported_operations = 44
 published_request_fields = 129
 mcp_modeled_request_fields = 85
 
@@ -351,12 +351,8 @@ operation = "GET /webhooks"
 reason = "Outside the curated MCP tool set; no webhook tools are exposed."
 
 [[known_gap]]
-operation = "GET /workspaces"
-reason = "Outside the curated MCP tool set; no workspace tools are exposed."
-
-[[known_gap]]
 operation = "GET /workspaces/{workspace_id}"
-reason = "Outside the curated MCP tool set; no workspace tools are exposed."
+reason = "The list tool already returns active workspace summaries."
 
 [[known_gap]]
 operation = "PATCH /agents/{agent_id}/mutations/{mutation_id}"
@@ -448,7 +444,7 @@ reason = "Outside the curated MCP tool set; no webhook tools are exposed."
 
 [[known_gap]]
 operation = "PATCH /workspaces/{workspace_id}"
-reason = "Outside the curated MCP tool set; no workspace tools are exposed."
+reason = "Workspace discovery is read-only."
 
 [[known_gap]]
 operation = "POST /agents/{agent_id}/duplicate"
@@ -684,11 +680,11 @@ reason = "Outside the curated MCP tool set; no webhook tools are exposed."
 
 [[known_gap]]
 operation = "POST /workspaces"
-reason = "Outside the curated MCP tool set; no workspace tools are exposed."
+reason = "Workspace discovery is read-only."
 
 [[known_gap]]
 operation = "POST /workspaces/{workspace_id}/archive"
-reason = "Outside the curated MCP tool set; no workspace tools are exposed."
+reason = "Workspace discovery is read-only."
 
 [[known_field_gap]]
 operation = "POST /agents"

@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { ResourceIdSchema } from './common.js';
+import { ResourceIdSchema, WorkspaceIdSchema } from './common.js';
 
 export const PROJECT_CONVERSATION_PAGE_SIZE = 30;
 export const PROJECT_METRIC_PAGE_SIZE = 25;
 export const TRANSCRIPT_PAGE_SIZE = 8000;
 
-const workspaceId = ResourceIdSchema.max(26).optional().describe(
-  'Workspace ID. Defaults to the authorized organization’s default workspace.',
+const workspaceId = WorkspaceIdSchema.optional().describe(
+  'ID from list_workspaces. Defaults to the authorized organization’s default workspace.',
 );
 const projectId = ResourceIdSchema.describe('ID of the existing Human Review project.');
 const conversationId = ResourceIdSchema.describe('Conversation ID linked to this review project.');

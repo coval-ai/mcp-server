@@ -25,7 +25,7 @@ authenticated tools.
 - Connect `https://mcp.coval.dev/mcp` for OpenAI and generic MCP review, and
   `https://mcp.coval.dev/claude/mcp` for Claude review, using OAuth.
 - Select a populated Coval test organization during consent.
-- Confirm tool discovery returns exactly 41 tools with a title and correct read/write annotations
+- Confirm tool discovery returns exactly 42 tools with a title and correct read/write annotations
   for every tool. The sixteen write tools (`create_agent`, `create_run`, `create_test_set`,
   `create_test_case`, `create_report`, `generate_notebook`, `create_scheduled_run`, `update_agent`, `update_test_case`,
   `update_scheduled_run`, `create_python_metric_draft`, `create_python_metric_preview`,
@@ -196,7 +196,7 @@ disposable resources after review.
 - Select the verified Coval developer or business identity; do not submit while the portal shows
   `No Identity Selected`.
 - After deploying the exact reviewed server head, run **Scan Tools** again on the submitted app
-  version and confirm the frozen snapshot contains exactly 41 tools with the current schemas and
+  version and confirm the frozen snapshot contains exactly 42 tools with the current schemas and
   annotations.
 - Replace any stale portal description with the client-neutral canonical copy in this repository;
   distinguish Python metric draft workflows from general metric management, and do not claim

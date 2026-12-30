@@ -10,6 +10,10 @@ export const ResourceIdSchema = z
     'Resource ID must contain only letters, digits, hyphens, or underscores',
   );
 
+export const WorkspaceIdSchema = ResourceIdSchema.max(26).describe(
+  'Exact ID from list_workspaces in the same organization. Ask the user if the workspace is ambiguous.',
+);
+
 export const OpenAiTestSetIdSchema = z
   .string()
   .trim()

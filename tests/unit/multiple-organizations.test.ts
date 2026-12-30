@@ -100,6 +100,12 @@ beforeEach(() => {
     if (url.endsWith('/external/delegations')) {
       return Response.json({ notebook_id: 'sample', title: 'Example', url: null });
     }
+    if (url.endsWith('/workspaces')) {
+      const org = headers.get('x-api-key')?.replace('key-for-', '');
+      return Response.json({ workspaces: [{
+        id: 'team_' + org, display_name: 'Team', status: 'ACTIVE', workspace_type: 'CUSTOM',
+      }] });
+    }
     return Response.json({ metric: { name: headers.get('x-api-key')?.replace('key-for-', '') } });
   });
 });
@@ -154,7 +160,7 @@ async function page(path: string, ids?: string[], headers: Record<string, string
 it.each(['/multi/mcp', '/multi/claude/mcp'])('isolates discovery, consent and concurrent calls on %s', async path => {
   const client = await connect(path);
   const tools = (await client.listTools()).tools;
-  expect(tools).toHaveLength(43);
+  expect(tools).toHaveLength(44);
   for (const tool of tools.filter(t => !t.name.endsWith('_organizations'))) {
     expect(tool.inputSchema.required).toContain('organization');
   }
@@ -213,14 +219,41 @@ it('only accepts explicit, same-origin browser consent for current memberships',
   expect(apiCalls).toHaveLength(0);
 });
 
-it('binds notebook authorization to the chosen organization and workspace', async () => {
+it('keeps identical workspace names separate and rechecks membership on every request', async () => {
+  const client = await connect();
+  await page(await setup(client), ['membership_1']);
+  const lookup = (organization: string, query = 'Team') =>
+    call(client, 'list_workspaces', { organization, query });
+  const link = 'https://app.coval.dev/slug-1/workspace/team_org_1/home/notebooks';
+  const results = await Promise.all([lookup('org_0'), lookup('org_1'), lookup('org_1', link)]);
+  expect(results[0]).toMatchObject({ organization: 'org_0', workspaces: [{ id: 'team_org_0' }] });
+  expect(results[1]).toMatchObject({ organization: 'org_1', workspaces: [{ id: 'team_org_1' }] });
+  expect(results[2]).toEqual(results[1]);
+  await expect(lookup('org_0', link)).rejects.toThrow('INVALID_ARGUMENT');
+  rows[1].id = 'rejoined';
+  await expect(lookup('org_1')).rejects.toThrow('PERMISSION_DENIED');
+  expect(apiCalls.filter(c => c.url.endsWith('/workspaces'))).toHaveLength(3);
+});
+
+it('uses a discovered workspace for the requested notebook in the chosen organization', async () => {
   const client = await connect();
   await page(await setup(client), ['membership_2']);
-  await call(client, 'generate_notebook', { organization: 'org_2', workspace_id: 'team', prompt: 'Example' });
-  expect(apiCalls[1].body).toEqual({
-    clerk_organization_id: 'org_2', user_id: userId, purpose: 'generate_notebook', workspace_id: 'team',
+  const { workspaces, organization } = await call(client, 'list_workspaces', { organization: 'org_2', query: 'Team' });
+  expect(apiCalls).toHaveLength(2);
+  await call(client, 'generate_notebook', { organization, workspace_id: workspaces[0].id, prompt: 'Example' });
+  expect(apiCalls.at(-2)?.body).toEqual({
+    clerk_organization_id: 'org_2', user_id: userId, purpose: 'generate_notebook', workspace_id: 'team_org_2',
   });
-  expect(apiCalls[2].body).toEqual({ prompt: 'Example' });
+  expect(apiCalls.at(-1)?.body).toEqual({ prompt: 'Example' });
+});
+
+it('uses the connected organization for single-organization OAuth workspace reads', async () => {
+  const client = await connect('/mcp');
+  const result = await call(client, 'list_workspaces', { query: 'Team' });
+  expect(result.workspaces[0].id).toBe('team_org_0');
+  expect(result).not.toHaveProperty('organization');
+  await call(client, 'list_runs', { workspace_id: result.workspaces[0].id });
+  expect(apiCalls.at(-1)?.headers.get('x-coval-workspace-id')).toBe('team_org_0');
 });
 
 it.each(['/multi/mcp', '/multi/claude/mcp'])('advertises OAuth and rejects API keys on %s', async path => {
@@ -270,7 +303,7 @@ it('denies a transcript for another organization before reading any run data', a
 it('leaves existing single-organization connections unchanged and refuses misplaced selectors', async () => {
   const client = await connect('/claude/mcp');
   const tools = (await client.listTools()).tools;
-  expect(tools).toHaveLength(41);
+  expect(tools).toHaveLength(42);
   expect(tools.every(tool => !tool.inputSchema.properties?.organization)).toBe(true);
   await expect(call(client, 'get_metric', { organization: 'org_1', metric_id: 'abc' })).rejects.toThrow();
   expect(apiCalls.every(c => c.url.endsWith('/internal/mcp/api-key'))).toBe(true);

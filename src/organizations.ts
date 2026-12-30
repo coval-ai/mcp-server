@@ -67,8 +67,8 @@ export function registerCovalTool<T extends z.ZodObject>(
   server: McpServer,
   access: Access,
   name: string,
-  config: { inputSchema: T; title: string; description: string; annotations: ToolAnnotations },
-  handler: (client: CovalApiClient, input: z.output<T>) => Promise<CallToolResult>,
+  config: { inputSchema: T; outputSchema?: z.ZodObject; title: string; description: string; annotations: ToolAnnotations },
+  handler: (client: CovalApiClient, input: z.output<T>, organization?: string) => Promise<CallToolResult>,
 ) {
   const schema: z.ZodObject = config.inputSchema;
   if (!('resolve' in access)) {
@@ -77,15 +77,16 @@ export function registerCovalTool<T extends z.ZodObject>(
   }
   const inputSchema = schema.safeExtend({ organization: organizationId });
   server.registerTool(name, { ...config, inputSchema }, async ({ organization, ...input }) => {
+    const id = organizationId.parse(organization);
     let client;
     try {
-      client = await access.resolve(organizationId.parse(organization));
+      client = await access.resolve(id);
     } catch {
       return createErrorResponse('UNAVAILABLE', 'Could not verify organization access. Try again.');
     }
     if (!client) {
       return createErrorResponse('PERMISSION_DENIED', 'Organization unavailable. Check list_organizations.');
     }
-    return handler(client, input as z.output<T>);
+    return handler(client, input as z.output<T>, id);
   });
 }

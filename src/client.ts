@@ -194,18 +194,26 @@ export class CovalApiClient {
     return data as T;
   }
 
+  async listWorkspaces() {
+    return this.request<unknown>('GET', '/workspaces');
+  }
+
   // Runs
-  async listRuns(params?: PaginationParams) {
+  async listRuns(params?: PaginationParams, workspaceId?: string) {
     return this.request<{ runs: unknown[]; next_page_token?: string }>(
       'GET',
       '/runs',
       undefined,
-      params as Record<string, string | number | boolean | undefined>
+      params as Record<string, string | number | boolean | undefined>,
+      undefined,
+      workspaceId,
     );
   }
 
-  async getRun(runId: string) {
-    return this.request<{ run: unknown }>('GET', `/runs/${runId}`);
+  async getRun(runId: string, workspaceId?: string) {
+    return this.request<{ run: unknown }>(
+      'GET', `/runs/${runId}`, undefined, undefined, undefined, workspaceId,
+    );
   }
 
   async createRun(data: {
