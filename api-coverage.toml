@@ -8,11 +8,11 @@
 
 [snapshot]
 catalog_url = "https://api.coval.dev/v1/openapi"
-reviewed_at = "2026-12-29"
-published_operations = 230
+reviewed_at = "2026-12-30"
+published_operations = 231
 mcp_supported_operations = 43
-published_request_fields = 128
-mcp_modeled_request_fields = 84
+published_request_fields = 129
+mcp_modeled_request_fields = 85
 
 [[known_gap]]
 operation = "DELETE /agents/{agent_id}"
@@ -651,6 +651,10 @@ operation = "POST /run-templates"
 reason = "Outside the curated MCP tool set; run-template tools cover list."
 
 [[known_gap]]
+operation = "POST /runs/{run_id}/cancel"
+reason = "MCP run tools can create and inspect runs. Canceling an active run is outside their scope."
+
+[[known_gap]]
 operation = "POST /tags"
 reason = "Outside the curated MCP tool set; no tag tools are exposed."
 
@@ -981,8 +985,3 @@ reason = "The Reviews API submits the authenticated reviewer's work."
 operation = "POST /review-projects/{id}/complete-conversation"
 field = "assignee_user_id"
 reason = "The Reviews API submits the authenticated reviewer's work."
-
-[[allowed_extra_field]]
-operation = "POST /sofia/delegation-token"
-field = "mode"
-reason = "Notebook creation requests an explicit operation and rejects a read-only response. Remove this entry when the public catalog includes mode."

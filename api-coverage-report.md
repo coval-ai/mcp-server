@@ -13,12 +13,12 @@ updates a PR only when coverage actually changes.
 | Metric | Value |
 | --- | ---: |
 | Reconciliation status | PASS |
-| Published operations | 230 |
+| Published operations | 231 |
 | Operations reached by MCP tools | 43 |
-| Reviewed gaps | 187 |
+| Reviewed gaps | 188 |
 | Client operations | 44 |
-| Published request fields on covered operations | 128 |
-| Request fields the MCP client sends | 84 |
+| Published request fields on covered operations | 129 |
+| Request fields the MCP client sends | 85 |
 | Reviewed request-field gaps | 44 |
 
 Catalog: https://api.coval.dev/v1/openapi
@@ -235,6 +235,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /review-projects/{project_id}/review-form/questions:reorder`
 - `POST /review-projects/{project_id}/review-form:import`
 - `POST /run-templates`
+- `POST /runs/{run_id}/cancel`
 - `POST /tags`
 - `POST /test-sets/{test_set_id}/agents:add`
 - `POST /test-sets/{test_set_id}/duplicate`
