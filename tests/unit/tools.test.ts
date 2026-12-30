@@ -60,8 +60,9 @@ describe('registerAllTools', () => {
   it('exposes only bounded, task-specific input fields', () => {
     const { registrations } = collectRegistrations('standard', 'openai');
     const expectedFields = new Map<string, string[]>([
-      ['list_runs', ['filter', 'order_by', 'page_size', 'page_token']],
-      ['get_run', ['run_id']],
+      ['list_workspaces', ['limit', 'offset', 'query']],
+      ['list_runs', ['filter', 'order_by', 'page_size', 'page_token', 'workspace_id']],
+      ['get_run', ['run_id', 'workspace_id']],
       [
         'create_run',
         ['agent_id', 'metric_ids', 'options', 'persona_id', 'tags', 'test_set_id'],
@@ -341,6 +342,7 @@ describe('registerAllTools', () => {
         openWorldHint: false,
       };
       const expectedAnnotations = new Map([
+        ['list_workspaces', readOnlyAnnotations],
         ['list_runs', readOnlyAnnotations],
         ['get_run', readOnlyAnnotations],
         ['create_run', { ...destructiveWriteAnnotations, openWorldHint: true }],
@@ -391,7 +393,7 @@ describe('registerAllTools', () => {
       ]);
 
       expect([...toolNames].sort()).toEqual([...expectedAnnotations.keys()].sort());
-      expect(toolNames).toHaveLength(41);
+      expect(toolNames).toHaveLength(42);
 
       for (const [name, expected] of expectedAnnotations) {
         const registration = registrations.get(name);

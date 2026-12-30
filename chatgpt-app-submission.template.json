@@ -56,6 +56,18 @@
         "destructive_justification": "Overwrites the selected fields on an existing agent configuration."
       }
     },
+    "list_workspaces": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Lists accessible, active workspaces in the authenticated Coval organization.",
+        "open_world_justification": "Matches names and links locally without contacting any supplied URL.",
+        "destructive_justification": "Does not modify workspaces, permissions or memberships."
+      }
+    },
     "list_runs": {
       "annotations": {
         "readOnlyHint": true,

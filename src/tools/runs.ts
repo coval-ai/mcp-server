@@ -81,7 +81,8 @@ export function registerRunTools(
     },
     async (client, params: ListRunsInput | LegacyListRunsInput) => {
       try {
-        const result = await client.listRuns(params);
+        const { workspace_id, ...pagination } = params;
+        const result = await client.listRuns(pagination, workspace_id);
         return createSuccessResponse(result);
       } catch (err) {
         return handleApiError(err);
@@ -99,7 +100,7 @@ export function registerRunTools(
     },
     async (client, params) => {
       try {
-        const result = await client.getRun(params.run_id);
+        const result = await client.getRun(params.run_id, params.workspace_id);
         return createSuccessResponse(result);
       } catch (err) {
         return handleApiError(err);

@@ -48,6 +48,7 @@ const expectedToolNames = [
   'list_scheduled_runs',
   'list_test_cases',
   'list_test_sets',
+  'list_workspaces',
   'publish_python_metric_draft',
   'read_transcript_export',
   'update_agent',

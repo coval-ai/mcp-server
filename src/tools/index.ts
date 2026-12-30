@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Access } from '../organizations.js';
 import { registerRunTools } from './runs.js';
+import { registerWorkspaceTools } from './workspaces.js';
 import { registerAgentTools } from './agents.js';
 import { registerTestSetTools } from './test-sets.js';
 import { registerTestCaseTools } from './test-cases.js';
@@ -32,6 +33,7 @@ export function registerAllTools(
     inputProfile: options.inputProfile,
   };
   registerTranscriptExportTool(server, access);
+  registerWorkspaceTools(server, access);
   registerRunTools(server, access, createToolOptions);
   registerAgentTools(server, access, createToolOptions);
   registerTestSetTools(server, access, createToolOptions);

@@ -100,6 +100,22 @@ all additional access across clients, visit [Remove additional access](https://m
 Revoke the OAuth connection separately to remove primary access. Membership is checked on each request.
 API keys and the original endpoints stay single-organization.
 
+## Find a workspace
+
+Ask “Show me the three latest runs in the Support workspace in Alpine Studio. If more than
+one workspace matches, ask which one I mean.” You can also paste a Coval workspace link.
+
+1. On a multi-organization connection, get the exact organization ID from `list_organizations`.
+2. Call `list_workspaces` with `{"organization":"org_example","query":"Support"}`. Omit
+   `organization` on a single-organization connection. API keys need `workspaces:read` for discovery.
+3. Use the returned workspace `id` as `workspace_id` on `list_runs`, `get_run`, Human Review tools
+   or an explicitly requested `generate_notebook` call. Keep the same organization on every call.
+
+Search matches active workspaces by partial name, exact ID or Coval workspace URL. Each page
+includes `total` and `next_offset`. Check the target with the user if the name is ambiguous.
+If the workspace is missing, check access before proceeding. Discovery never changes permissions
+or sets a default workspace for later calls.
+
 ## Local installation
 
 ```bash
@@ -155,8 +171,9 @@ Get your API key from [app.coval.dev/settings](https://app.coval.dev/settings)
 | `get_agent` | Get details of a specific agent |
 | `create_agent` | Create an agent configuration |
 | `update_agent` | Update an agent configuration |
-| `list_runs` | List evaluation runs |
-| `get_run` | Get details of a specific run |
+| `list_workspaces` | Find active workspaces by name, ID or link |
+| `list_runs` | List evaluation runs, optionally scoped by `workspace_id` |
+| `get_run` | Get details of a specific run, optionally scoped by `workspace_id` |
 | `create_run` | Start a new evaluation run |
 | `list_test_sets` | List available test sets |
 | `get_test_set` | Get test set details |

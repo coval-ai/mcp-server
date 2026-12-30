@@ -14,9 +14,9 @@ updates a PR only when coverage actually changes.
 | --- | ---: |
 | Reconciliation status | PASS |
 | Published operations | 231 |
-| Operations reached by MCP tools | 43 |
-| Reviewed gaps | 188 |
-| Client operations | 44 |
+| Operations reached by MCP tools | 44 |
+| Reviewed gaps | 187 |
+| Client operations | 45 |
 | Published request fields on covered operations | 129 |
 | Request fields the MCP client sends | 85 |
 | Reviewed request-field gaps | 44 |
@@ -158,7 +158,6 @@ Catalog: https://api.coval.dev/v1/openapi
 - `GET /traces/spans`
 - `GET /traces/summary`
 - `GET /webhooks`
-- `GET /workspaces`
 - `GET /workspaces/{workspace_id}`
 - `PATCH /agents/{agent_id}/mutations/{mutation_id}`
 - `PATCH /alerts/{alert_id}`
