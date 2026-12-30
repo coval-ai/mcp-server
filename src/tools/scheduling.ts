@@ -1,5 +1,5 @@
+import { registerCovalTool, type Access } from '../organizations.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { CovalApiClient } from '../client.js';
 import {
   CreateScheduledRunInputSchema,
   GetScheduledRunInputSchema,
@@ -28,7 +28,7 @@ import {
 
 export function registerSchedulingTools(
   server: McpServer,
-  client: CovalApiClient,
+  access: Access,
   {
     annotationProfile = 'standard',
     inputProfile = 'legacy',
@@ -37,7 +37,7 @@ export function registerSchedulingTools(
     inputProfile?: ToolInputProfile;
   } = {},
 ) {
-  server.registerTool(
+  registerCovalTool(server, access,
     'list_run_templates',
     {
       ...readOnlyTool('List run templates'),
@@ -48,7 +48,7 @@ export function registerSchedulingTools(
           ? ListRunTemplatesInputSchema
           : LegacyListRunTemplatesInputSchema,
     },
-    async (params: ListRunTemplatesInput | LegacyListRunTemplatesInput) => {
+    async (client, params: ListRunTemplatesInput | LegacyListRunTemplatesInput) => {
       try {
         const result = await client.listRunTemplates(params);
         return createSuccessResponse(result);
@@ -58,7 +58,7 @@ export function registerSchedulingTools(
     },
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'list_scheduled_runs',
     {
       ...readOnlyTool('List scheduled runs'),
@@ -69,7 +69,7 @@ export function registerSchedulingTools(
           ? ListScheduledRunsInputSchema
           : LegacyListScheduledRunsInputSchema,
     },
-    async (params: ListScheduledRunsInput | LegacyListScheduledRunsInput) => {
+    async (client, params: ListScheduledRunsInput | LegacyListScheduledRunsInput) => {
       try {
         const result = await client.listScheduledRuns(params);
         return createSuccessResponse(result);
@@ -79,7 +79,7 @@ export function registerSchedulingTools(
     },
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'get_scheduled_run',
     {
       ...readOnlyTool('Get scheduled run'),
@@ -87,7 +87,7 @@ export function registerSchedulingTools(
         'Retrieve one recurring evaluation schedule plus a bounded page from the API history window. Continue with next_history_page_token; history_scope reports when older upstream history may exist beyond that window.',
       inputSchema: GetScheduledRunInputSchema,
     },
-    async (params: GetScheduledRunInput) => {
+    async (client, params: GetScheduledRunInput) => {
       try {
         const historySize = params.history_size ?? 20;
         const [scheduledRunResult, historyResult] = await Promise.all([
@@ -125,7 +125,7 @@ export function registerSchedulingTools(
     },
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'create_scheduled_run',
     {
       ...createTool('Create scheduled run', {
@@ -137,7 +137,7 @@ export function registerSchedulingTools(
         'Create a recurring evaluation schedule from a run template. New schedules remain disabled unless enabled is explicitly true; enabling can trigger future external evaluation activity and costs.',
       inputSchema: CreateScheduledRunInputSchema,
     },
-    async (params: CreateScheduledRunInput) => {
+    async (client, params: CreateScheduledRunInput) => {
       try {
         const result = await client.createScheduledRun({
           ...params,
@@ -150,7 +150,7 @@ export function registerSchedulingTools(
     },
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'update_scheduled_run',
     {
       ...updateTool('Update scheduled run', { openWorldHint: true }),
@@ -158,7 +158,7 @@ export function registerSchedulingTools(
         'Update selected fields on one recurring evaluation schedule. Enabling or changing timing can trigger future external evaluation activity and costs.',
       inputSchema: UpdateScheduledRunInputSchema,
     },
-    async (params: UpdateScheduledRunInput) => {
+    async (client, params: UpdateScheduledRunInput) => {
       try {
         const { scheduled_run_id: scheduledRunId, ...updates } = params;
         const result = await client.updateScheduledRun(scheduledRunId, updates);

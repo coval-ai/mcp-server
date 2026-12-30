@@ -1,5 +1,5 @@
+import { registerCovalTool, type Access } from '../organizations.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { CovalApiClient } from '../client.js';
 import {
   ListTestSetsInputSchema,
   LegacyListTestSetsInputSchema,
@@ -25,7 +25,7 @@ import {
 
 export function registerTestSetTools(
   server: McpServer,
-  client: CovalApiClient,
+  access: Access,
   {
     annotationProfile = 'standard',
     inputProfile = 'legacy',
@@ -34,7 +34,7 @@ export function registerTestSetTools(
     inputProfile?: ToolInputProfile;
   } = {},
 ) {
-  server.registerTool(
+  registerCovalTool(server, access,
     'list_test_sets',
     {
       ...readOnlyTool('List test sets'),
@@ -45,7 +45,7 @@ export function registerTestSetTools(
           ? ListTestSetsInputSchema
           : LegacyListTestSetsInputSchema,
     },
-    async (params: ListTestSetsInput | LegacyListTestSetsInput) => {
+    async (client, params: ListTestSetsInput | LegacyListTestSetsInput) => {
       try {
         const result = await client.listTestSets(params);
         return createSuccessResponse(result);
@@ -55,7 +55,7 @@ export function registerTestSetTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'get_test_set',
     {
       ...readOnlyTool('Get test set'),
@@ -66,7 +66,7 @@ export function registerTestSetTools(
           ? GetTestSetInputSchema
           : LegacyGetTestSetInputSchema,
     },
-    async (params: GetTestSetInput | LegacyGetTestSetInput) => {
+    async (client, params: GetTestSetInput | LegacyGetTestSetInput) => {
       try {
         const result = await client.getTestSet(params.test_set_id);
         return createSuccessResponse(result);
@@ -76,7 +76,7 @@ export function registerTestSetTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'create_test_set',
     {
       ...createTool('Create test set', { annotationProfile }),
@@ -86,7 +86,7 @@ export function registerTestSetTools(
           ? CreateTestSetInputSchema
           : LegacyCreateTestSetInputSchema,
     },
-    async (params: CreateTestSetInput | LegacyCreateTestSetInput) => {
+    async (client, params: CreateTestSetInput | LegacyCreateTestSetInput) => {
       try {
         const result = await client.createTestSet(params);
         return createSuccessResponse(result);

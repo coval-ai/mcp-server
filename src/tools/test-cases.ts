@@ -1,5 +1,5 @@
+import { registerCovalTool, type Access } from '../organizations.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { CovalApiClient } from '../client.js';
 import {
   ListTestCasesInputSchema,
   GetTestCaseInputSchema,
@@ -28,7 +28,7 @@ import {
 
 export function registerTestCaseTools(
   server: McpServer,
-  client: CovalApiClient,
+  access: Access,
   {
     annotationProfile = 'standard',
     inputProfile = 'legacy',
@@ -37,7 +37,7 @@ export function registerTestCaseTools(
     inputProfile?: ToolInputProfile;
   } = {},
 ) {
-  server.registerTool(
+  registerCovalTool(server, access,
     'list_test_cases',
     {
       ...readOnlyTool('List test cases'),
@@ -50,7 +50,7 @@ export function registerTestCaseTools(
           ? ListTestCasesInputSchema
           : LegacyListTestCasesInputSchema,
     },
-    async (params: ListTestCasesInput | LegacyListTestCasesInput) => {
+    async (client, params: ListTestCasesInput | LegacyListTestCasesInput) => {
       try {
         const input = params as ListTestCasesInput | LegacyListTestCasesInput;
         let result: unknown;
@@ -73,7 +73,7 @@ export function registerTestCaseTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'get_test_case',
     {
       ...readOnlyTool('Get test case'),
@@ -81,7 +81,7 @@ export function registerTestCaseTools(
         'Get test case details: input_str (the scenario), expected_behaviors, and metadata.',
       inputSchema: GetTestCaseInputSchema,
     },
-    async (params) => {
+    async (client, params) => {
       try {
         const result = await client.getTestCase(params.test_case_id);
         return createSuccessResponse(result);
@@ -91,7 +91,7 @@ export function registerTestCaseTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'create_test_case',
     {
       ...createTool('Create test case', { annotationProfile }),
@@ -104,7 +104,7 @@ export function registerTestCaseTools(
           ? CreateTestCaseInputSchema
           : LegacyCreateTestCaseInputSchema,
     },
-    async (params: CreateTestCaseInput | LegacyCreateTestCaseInput) => {
+    async (client, params: CreateTestCaseInput | LegacyCreateTestCaseInput) => {
       try {
         const result = await client.createTestCase(params);
         return createSuccessResponse(result);
@@ -114,7 +114,7 @@ export function registerTestCaseTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'update_test_case',
     {
       ...updateTool('Update test case'),
@@ -127,7 +127,7 @@ export function registerTestCaseTools(
           ? UpdateTestCaseInputSchema
           : LegacyUpdateTestCaseInputSchema,
     },
-    async (params: UpdateTestCaseInput | LegacyUpdateTestCaseInput) => {
+    async (client, params: UpdateTestCaseInput | LegacyUpdateTestCaseInput) => {
       try {
         const { test_case_id, ...updateData } = params;
         const result = await client.updateTestCase(test_case_id, updateData);

@@ -1,5 +1,5 @@
+import { registerCovalTool, type Access } from '../organizations.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { CovalApiClient } from '../client.js';
 import {
   ListMetricsInputSchema,
   LegacyListMetricsInputSchema,
@@ -13,14 +13,14 @@ import { readOnlyTool, type ToolInputProfile } from './annotations.js';
 
 export function registerMetricTools(
   server: McpServer,
-  client: CovalApiClient,
+  access: Access,
   {
     inputProfile = 'legacy',
   }: {
     inputProfile?: ToolInputProfile;
   } = {},
 ) {
-  server.registerTool(
+  registerCovalTool(server, access,
     'list_metrics',
     {
       ...readOnlyTool('List metrics'),
@@ -31,7 +31,7 @@ export function registerMetricTools(
           ? ListMetricsInputSchema
           : LegacyListMetricsInputSchema,
     },
-    async (params: ListMetricsInput | LegacyListMetricsInput) => {
+    async (client, params: ListMetricsInput | LegacyListMetricsInput) => {
       try {
         const result = await client.listMetrics(params);
         return createSuccessResponse(result);
@@ -41,7 +41,7 @@ export function registerMetricTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'get_metric',
     {
       ...readOnlyTool('Get metric'),
@@ -49,7 +49,7 @@ export function registerMetricTools(
         'Get detailed information about a specific metric. Shows metric type, description, and configuration.',
       inputSchema: GetMetricInputSchema,
     },
-    async (params) => {
+    async (client, params) => {
       try {
         const result = await client.getMetric(params.metric_id);
         return createSuccessResponse(result);

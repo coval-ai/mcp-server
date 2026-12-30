@@ -1,17 +1,17 @@
+import { registerCovalTool, type Access } from '../organizations.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { ResourceIdSchema } from '../schemas/common.js';
-import type { CovalApiClient } from '../client.js';
 import { createSuccessResponse } from '../utils/response.js';
 import { handleApiError } from '../utils/errors.js';
 import { createTool, type ToolAnnotationProfile } from './annotations.js';
 
 export function registerNotebookTool(
   server: McpServer,
-  client: CovalApiClient,
+  access: Access,
   options: { annotationProfile?: ToolAnnotationProfile },
 ) {
-  server.registerTool(
+  registerCovalTool(server, access,
     'generate_notebook',
     {
       ...createTool('Generate Sofia Notebook', options),
@@ -26,7 +26,7 @@ export function registerNotebookTool(
         ),
       }).strict(),
     },
-    async ({ prompt, workspace_id }) => {
+    async (client, { prompt, workspace_id }) => {
       try {
         return createSuccessResponse(await client.generateNotebook(prompt, workspace_id));
       } catch (error) {

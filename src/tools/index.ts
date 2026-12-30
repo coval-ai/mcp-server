@@ -1,5 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { CovalApiClient } from '../client.js';
+import type { Access } from '../organizations.js';
 import { registerRunTools } from './runs.js';
 import { registerAgentTools } from './agents.js';
 import { registerTestSetTools } from './test-sets.js';
@@ -20,7 +20,7 @@ import type {
 
 export function registerAllTools(
   server: McpServer,
-  client: CovalApiClient,
+  access: Access,
   options: {
     annotationProfile?: ToolAnnotationProfile;
     inputProfile?: ToolInputProfile;
@@ -31,26 +31,26 @@ export function registerAllTools(
     annotationProfile: options.annotationProfile,
     inputProfile: options.inputProfile,
   };
-  registerTranscriptExportTool(server, client);
-  registerRunTools(server, client, createToolOptions);
-  registerAgentTools(server, client, createToolOptions);
-  registerTestSetTools(server, client, createToolOptions);
-  registerTestCaseTools(server, client, createToolOptions);
-  registerMetricTools(server, client, {
+  registerTranscriptExportTool(server, access);
+  registerRunTools(server, access, createToolOptions);
+  registerAgentTools(server, access, createToolOptions);
+  registerTestSetTools(server, access, createToolOptions);
+  registerTestCaseTools(server, access, createToolOptions);
+  registerMetricTools(server, access, {
     inputProfile: options.inputProfile,
   });
-  registerPythonMetricTools(server, client, {
+  registerPythonMetricTools(server, access, {
     annotationProfile: options.annotationProfile,
   });
-  registerPersonaTools(server, client, {
+  registerPersonaTools(server, access, {
     inputProfile: options.inputProfile,
   });
-  registerReportTools(server, client, createToolOptions);
-  registerReviewTools(server, client);
-  registerSchedulingTools(server, client, createToolOptions);
+  registerReportTools(server, access, createToolOptions);
+  registerReviewTools(server, access);
+  registerSchedulingTools(server, access, createToolOptions);
   if (options.includeSofia ?? true) {
-    registerNotebookTool(server, client, createToolOptions);
-    registerSofiaTools(server, client, {
+    registerNotebookTool(server, access, createToolOptions);
+    registerSofiaTools(server, access, {
       inputProfile: options.inputProfile,
     });
   }

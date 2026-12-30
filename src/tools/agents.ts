@@ -1,6 +1,6 @@
+import { registerCovalTool, type Access } from '../organizations.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { CovalApiClient } from '../client.js';
 import {
   ListAgentsInputSchema,
   LegacyListAgentsInputSchema,
@@ -238,7 +238,7 @@ function openAiAgentUpdatePayload(
 
 export function registerAgentTools(
   server: McpServer,
-  client: CovalApiClient,
+  access: Access,
   {
     annotationProfile = 'standard',
     inputProfile = 'legacy',
@@ -247,7 +247,7 @@ export function registerAgentTools(
     inputProfile?: ToolInputProfile;
   } = {},
 ) {
-  server.registerTool(
+  registerCovalTool(server, access,
     'list_agents',
     {
       ...readOnlyTool('List agents'),
@@ -258,7 +258,7 @@ export function registerAgentTools(
           ? ListAgentsInputSchema
           : LegacyListAgentsInputSchema,
     },
-    async (params: ListAgentsInput | LegacyListAgentsInput) => {
+    async (client, params: ListAgentsInput | LegacyListAgentsInput) => {
       try {
         const result = await client.listAgents(params);
         const projected = projectAgentListResponse(result);
@@ -269,7 +269,7 @@ export function registerAgentTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'get_agent',
     {
       ...readOnlyTool('Get agent'),
@@ -277,7 +277,7 @@ export function registerAgentTools(
         'Get agent config: model_type, phone_number (voice), whether a top-level endpoint is configured, and display_name.',
       inputSchema: GetAgentInputSchema,
     },
-    async (params) => {
+    async (client, params) => {
       try {
         const result = await client.getAgent(params.agent_id);
         const projected = projectAgentResponse(result);
@@ -288,7 +288,7 @@ export function registerAgentTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'create_agent',
     {
       ...createTool('Create agent', { annotationProfile }),
@@ -301,7 +301,7 @@ export function registerAgentTools(
           ? CreateAgentInputSchema
           : LegacyCreateAgentInputSchema,
     },
-    async (params: CreateAgentInput | LegacyCreateAgentInput) => {
+    async (client, params: CreateAgentInput | LegacyCreateAgentInput) => {
       try {
         const input = params as CreateAgentInput | LegacyCreateAgentInput;
         if (inputProfile === 'openai') {
@@ -319,7 +319,7 @@ export function registerAgentTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'update_agent',
     {
       ...updateTool('Update agent'),
@@ -330,7 +330,7 @@ export function registerAgentTools(
           ? UpdateAgentInputSchema
           : LegacyUpdateAgentInputSchema,
     },
-    async (params: UpdateAgentInput | LegacyUpdateAgentInput) => {
+    async (client, params: UpdateAgentInput | LegacyUpdateAgentInput) => {
       try {
         if (inputProfile === 'openai') {
           const input = params as UpdateAgentInput;
