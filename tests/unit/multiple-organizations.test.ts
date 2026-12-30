@@ -7,7 +7,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 
 const origin = 'https://mcp.coval.dev';
 const realFetch = global.fetch;
-const userId = 'user_example';
+let userId = 'user_example';
 let clientId = 'example-client';
 let user: { id: string; privateMetadata: Record<string, unknown>; locked?: boolean };
 const memberships = () => Array.from({ length: 110 }, (_, i) => ({
@@ -45,6 +45,7 @@ const { createRemoteApp } = await import('../../src/remote.js');
 const bearer = 'Bearer header.' + Buffer.from(JSON.stringify({ org_id: 'org_0' })).toString('base64url') + '.fixture';
 let base: string;
 let server: Server;
+let run = 0;
 const clients: Client[] = [];
 const apiCalls: { url: string; body: unknown; headers: Headers }[] = [];
 const env = { ...process.env };
@@ -67,6 +68,7 @@ afterAll(async () => {
 });
 
 beforeEach(() => {
+  userId = 'user_example_' + ++run;
   user = { id: userId, privateMetadata: {} };
   clientId = 'example-client';
   browserUser = userId;
@@ -285,4 +287,12 @@ it('checks organization and membership uniqueness and the selection limit', asyn
   expect((await call(client, 'list_organizations')).total).toBe(1);
   rows[100].organization.id = rows[0].organization.id;
   await expect(call(client, 'list_organizations')).rejects.toThrow();
+});
+
+it('limits repeated link creation per user without blocking discovery', async () => {
+  const client = await connect();
+  for (let i = 0; i < 5; i++) await setup(client);
+  await expect(setup(client)).rejects.toThrow(/429|Too many requests/);
+  expect(updateUserMetadata).toHaveBeenCalledTimes(5);
+  expect((await call(client, 'list_organizations')).total).toBe(1);
 });

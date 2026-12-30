@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { clerkClient } from '@clerk/express';
 import { z } from 'zod';
 import { CovalApiClient } from './client.js';
@@ -62,9 +62,10 @@ type Binding = Pick<z.infer<typeof pendingSchema>, 'clientId' | 'primaryMembersh
 // Clerk private metadata is per user. Key each selection by client, host and
 // primary membership. Leaving and rejoining creates a new membership ID.
 export function grantKey(binding: Binding) {
-  return createHash('sha256').update(JSON.stringify([
+  // Encode the public identifiers as a single unambiguous metadata property.
+  return Buffer.from(JSON.stringify([
     binding.origin, binding.clientId, binding.primaryMembership,
-  ])).digest('hex');
+  ])).toString('base64url');
 }
 
 export function selection(account: Account, binding: Binding) {

@@ -10,6 +10,7 @@ import {
 import { verifyClerkToken } from '@clerk/mcp-tools/server';
 import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js';
 import cors from 'cors';
+import { rateLimit } from 'express-rate-limit';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import {
   rewriteLegacyToolCalls,
@@ -139,7 +140,8 @@ export async function createRemoteApp(): Promise<express.Express> {
   app.use(endpoints, requestCompletionLogger(), validateOrigin(origins));
   app.get('/organization-picker.css', (_req, res) => { res.type('css').send(pickerCss); });
   app.get('/organization-picker.js', (_req, res) => { res.type('js').send(pickerScript); });
-  app.use('/organizations', consentRouter(connectorOrigin()));
+  const browserLimit = rateLimit({ windowMs: 60_000, limit: 60, legacyHeaders: false });
+  app.use('/organizations', browserLimit, consentRouter(connectorOrigin()));
   app.use(express.json({ limit: '1mb' }));
   app.use(
     cors({
@@ -269,10 +271,24 @@ export async function createRemoteApp(): Promise<express.Express> {
   }
   app.get('/.well-known/oauth-authorization-server', authServerMetadataHandlerClerk);
 
-  app.all('/mcp', authenticate, handleMcpRequest('standard'));
-  app.all('/claude/mcp', authenticate, handleMcpRequest('claude'));
-  app.all('/multi/mcp', authenticate, handleMcpRequest('standard', true));
-  app.all('/multi/claude/mcp', authenticate, handleMcpRequest('claude', true));
+  // Limit failed authorization attempts and in-flight requests by peer, without
+  // charging a shared proxy for every successful call by a different user.
+  const authLimit = rateLimit({
+    windowMs: 60_000, limit: 90, skipSuccessfulRequests: true, legacyHeaders: false,
+  });
+  const setupLimit = rateLimit({
+    windowMs: 60_000, limit: 5, legacyHeaders: false,
+    keyGenerator: req => oauthIdentity(req).clerkUserId,
+    skip: req => {
+      const messages = Array.isArray(req.body) ? req.body : [req.body];
+      return !messages.some(item => item?.method === 'tools/call' &&
+        item.params?.name === 'configure_organizations');
+    },
+  });
+  app.all('/mcp', authLimit, authenticate, handleMcpRequest('standard'));
+  app.all('/claude/mcp', authLimit, authenticate, handleMcpRequest('claude'));
+  app.all('/multi/mcp', authLimit, authenticate, setupLimit, handleMcpRequest('standard', true));
+  app.all('/multi/claude/mcp', authLimit, authenticate, setupLimit, handleMcpRequest('claude', true));
 
   // Rejections forwarded from middleware land here (e.g. @clerk/mcp-tools' mcpAuth throws on a
   // malformed Authorization header such as a bare "Bearer") so clients get a terminated JSON
