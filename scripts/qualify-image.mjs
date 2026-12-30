@@ -25,6 +25,7 @@ const expectedToolNames = [
   'create_scheduled_run',
   'create_test_case',
   'create_test_set',
+  'generate_notebook',
   'get_agent',
   'get_metric',
   'get_persona',
@@ -214,6 +215,7 @@ function assertToolCatalog(tools, profileName) {
   for (const toolName of [
     'create_agent',
     'create_report',
+    'generate_notebook',
     'create_test_case',
     'create_test_set',
   ]) {

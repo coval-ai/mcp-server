@@ -67,6 +67,7 @@ describe('ChatGPT app submission artifact', () => {
       'create_scheduled_run',
       'create_test_case',
       'create_test_set',
+      'generate_notebook',
       'get_agent',
       'get_metric',
       'get_persona',

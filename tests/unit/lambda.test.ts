@@ -39,6 +39,7 @@ describe("remote MCP Lambda", () => {
     const body = JSON.parse(response.body);
     const names = body.result.tools.map((tool: { name: string }) => tool.name);
     expect(names).not.toContain("consult_sofia");
+    expect(names).not.toContain("generate_notebook");
   });
 
   it("describes only the capabilities available to the current server", async () => {

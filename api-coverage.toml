@@ -8,10 +8,10 @@
 
 [snapshot]
 catalog_url = "https://api.coval.dev/v1/openapi"
-reviewed_at = "2026-12-28"
+reviewed_at = "2026-12-29"
 published_operations = 230
 mcp_supported_operations = 43
-published_request_fields = 126
+published_request_fields = 128
 mcp_modeled_request_fields = 84
 
 [[known_gap]]
@@ -738,6 +738,11 @@ reason = "`update_agent` does not accept this field."
 
 [[known_field_gap]]
 operation = "PATCH /test-cases/{test_case_id}"
+field = "additional_participants"
+reason = "The test case tools do not configure additional participants."
+
+[[known_field_gap]]
+operation = "PATCH /test-cases/{test_case_id}"
 field = "agent_response_wait_timeout_seconds"
 reason = "`update_test_case` does not expose the agent response wait timeout. Null selects the backend default, zero waits within the simulation limit, and omission keeps the current value."
 
@@ -825,6 +830,11 @@ reason = "`create_run` does not accept this field."
 operation = "POST /runs"
 field = "mutation_ids"
 reason = "`create_run` does not accept this field."
+
+[[known_field_gap]]
+operation = "POST /test-cases"
+field = "additional_participants"
+reason = "The test case tools do not configure additional participants."
 
 [[known_field_gap]]
 operation = "POST /test-cases"
@@ -971,3 +981,8 @@ reason = "The Reviews API submits the authenticated reviewer's work."
 operation = "POST /review-projects/{id}/complete-conversation"
 field = "assignee_user_id"
 reason = "The Reviews API submits the authenticated reviewer's work."
+
+[[allowed_extra_field]]
+operation = "POST /sofia/delegation-token"
+field = "mode"
+reason = "Notebook creation requests an explicit operation and rejects a read-only response. Remove this entry when the public catalog includes mode."

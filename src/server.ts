@@ -29,6 +29,7 @@ export interface CovalMcpServerOptions {
   inputProfile?: ToolInputProfile;
   apiKey?: string;
   includeSofia?: boolean;
+  notebookGrant?: ConstructorParameters<typeof CovalApiClient>[2];
 }
 
 function overviewFor(options: CovalMcpServerOptions): string {
@@ -49,7 +50,7 @@ export function createMcpServer(options: CovalMcpServerOptions = {}): McpServer 
   }));
 
   if (options.apiKey) {
-    const client = new CovalApiClient(options.apiKey);
+    const client = new CovalApiClient(options.apiKey, undefined, options.notebookGrant);
     registerTranscriptExports(server, client);
     registerAllTools(server, client, {
       annotationProfile: options.annotationProfile,

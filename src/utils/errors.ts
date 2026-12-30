@@ -66,6 +66,13 @@ const SAFE_API_ERRORS = new Map<string, { message: string; suggestion?: string }
     },
   ],
   [
+    'NOTEBOOK_UNCONFIRMED',
+    {
+      message: 'Notebook creation could not be confirmed.',
+      suggestion: 'Check your workspace Notebooks before retrying to avoid creating a duplicate.',
+    },
+  ],
+  [
     'REQUEST_TIMEOUT',
     {
       message: 'The Coval API request timed out.',

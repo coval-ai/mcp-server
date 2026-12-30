@@ -17,9 +17,9 @@ updates a PR only when coverage actually changes.
 | Operations reached by MCP tools | 43 |
 | Reviewed gaps | 187 |
 | Client operations | 44 |
-| Published request fields on covered operations | 126 |
+| Published request fields on covered operations | 128 |
 | Request fields the MCP client sends | 84 |
-| Reviewed request-field gaps | 42 |
+| Reviewed request-field gaps | 44 |
 
 Catalog: https://api.coval.dev/v1/openapi
 
@@ -274,6 +274,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `PATCH /review-annotations/{id} annotations`
 - `PATCH /review-annotations/{id} assignee`
 - `PATCH /review-annotations/{id} priority`
+- `PATCH /test-cases/{id} additional_participants`
 - `PATCH /test-cases/{id} agent_response_wait_timeout_seconds`
 - `PATCH /test-cases/{id} expected_output_json`
 - `PATCH /test-cases/{id} expected_output_str`
@@ -298,6 +299,7 @@ Catalog: https://api.coval.dev/v1/openapi
 - `POST /runs config_overrides`
 - `POST /runs mutation_id`
 - `POST /runs mutation_ids`
+- `POST /test-cases additional_participants`
 - `POST /test-cases agent_response_wait_timeout_seconds`
 - `POST /test-cases expected_output_json`
 - `POST /test-cases expected_output_str`

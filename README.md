@@ -162,6 +162,7 @@ Get your API key from [app.coval.dev/settings](https://app.coval.dev/settings)
 | `get_scheduled_run` | Get a schedule and paginated recent-run history |
 | `create_scheduled_run` | Create a schedule, disabled by default |
 | `update_scheduled_run` | Update selected schedule fields |
+| `generate_notebook` | Research a prompt and save a new private Sofia notebook |
 | `consult_sofia` | Delegate a read-only Coval evaluation question to Sofia |
 
 ## Example Usage
@@ -181,8 +182,16 @@ Once connected, you can ask Claude things like:
 > "Create a disabled weekday schedule from my regression run template"
 > "Use `consult_sofia` to analyze my latest failed run and recommend the most useful next test."
 
-The same tools, including `consult_sofia`, are available through every supported endpoint and
-transport:
+For a saved notebook, call `generate_notebook` with a `workspace_id` and a standalone
+`prompt` such as “Compare the two latest runs for agent A and explain the largest changes.”
+Connect with OAuth or use a user API key with `sofia:read` and `sofia-artifacts:write` and access to that workspace.
+The result includes `notebook_id`, `title`, and a private `url`. Each call creates a new notebook.
+If the connection times out, check Notebooks before retrying. The tool never schedules or shares it.
+
+Notebook generation is available with a user API key over stdio or remote HTTP.
+Hosted OAuth uses your signed-in identity and organization. If the app link is unavailable, `url` is null and you can locate the saved notebook by title in the selected workspace.
+
+Connection options:
 
 - Standard remote Streamable HTTP: `https://mcp.coval.dev/mcp` using OAuth. This is the recommended
   connection for ChatGPT, Codex, and other hosted MCP clients.

@@ -189,6 +189,7 @@ describe('registerAllTools', () => {
           'scheduled_run_id',
         ],
       ],
+      ['generate_notebook', ['prompt', 'workspace_id']],
       ['consult_sofia', ['prompt']],
     ]);
     const forbiddenFields = new Set([
@@ -385,11 +386,12 @@ describe('registerAllTools', () => {
           'update_scheduled_run',
           { ...destructiveWriteAnnotations, openWorldHint: true },
         ],
+        ['generate_notebook', additiveWriteAnnotations],
         ['consult_sofia', readOnlyAnnotations],
       ]);
 
       expect([...toolNames].sort()).toEqual([...expectedAnnotations.keys()].sort());
-      expect(toolNames).toHaveLength(40);
+      expect(toolNames).toHaveLength(41);
 
       for (const [name, expected] of expectedAnnotations) {
         const registration = registrations.get(name);
