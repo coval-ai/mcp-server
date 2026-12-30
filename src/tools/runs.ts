@@ -1,5 +1,5 @@
+import { registerCovalTool, type Access } from '../organizations.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { CovalApiClient } from '../client.js';
 import {
   ListRunsInputSchema,
   LegacyListRunsInputSchema,
@@ -59,7 +59,7 @@ function claudeRunPolicyError(modelType: string | undefined) {
 
 export function registerRunTools(
   server: McpServer,
-  client: CovalApiClient,
+  access: Access,
   {
     annotationProfile = 'standard',
     inputProfile = 'legacy',
@@ -68,7 +68,7 @@ export function registerRunTools(
     inputProfile?: ToolInputProfile;
   } = {},
 ) {
-  server.registerTool(
+  registerCovalTool(server, access,
     'list_runs',
     {
       ...readOnlyTool('List runs'),
@@ -79,7 +79,7 @@ export function registerRunTools(
           ? ListRunsInputSchema
           : LegacyListRunsInputSchema,
     },
-    async (params: ListRunsInput | LegacyListRunsInput) => {
+    async (client, params: ListRunsInput | LegacyListRunsInput) => {
       try {
         const result = await client.listRuns(params);
         return createSuccessResponse(result);
@@ -89,7 +89,7 @@ export function registerRunTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'get_run',
     {
       ...readOnlyTool('Get run'),
@@ -97,7 +97,7 @@ export function registerRunTools(
         'Get run status/results. Status: PENDING→RUNNING→COMPLETED. Completed runs include metrics (custom per org) and output_ids for transcripts.',
       inputSchema: GetRunInputSchema,
     },
-    async (params) => {
+    async (client, params) => {
       try {
         const result = await client.getRun(params.run_id);
         return createSuccessResponse(result);
@@ -107,7 +107,7 @@ export function registerRunTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'create_run',
     {
       ...createTool('Create run', {
@@ -124,7 +124,7 @@ export function registerRunTools(
           ? CreateRunInputSchema
           : LegacyCreateRunInputSchema,
     },
-    async (params: CreateRunInput | LegacyCreateRunInput) => {
+    async (client, params: CreateRunInput | LegacyCreateRunInput) => {
       try {
         const input = params as CreateRunInput | LegacyCreateRunInput;
         if (annotationProfile === 'claude') {

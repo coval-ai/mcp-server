@@ -1,22 +1,28 @@
+import { organizationId, registerCovalTool, type Access } from '../organizations.js';
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { CovalApiClient } from '../client.js';
 import { readOnlyTool } from './annotations.js';
 import { createErrorResponse, createSuccessResponse } from '../utils/response.js';
 import { TranscriptExportError } from '../transcript-exports.js';
 import { handleApiError } from '../utils/errors.js';
 
-export function registerTranscriptExports(server: McpServer, client: CovalApiClient): void {
+export function registerTranscriptExports(server: McpServer, access: Access): void {
+  const template = 'resolve' in access
+    ? 'coval://run-transcripts/{organization}/{run_id}/{snapshot}'
+    : 'coval://run-transcripts/{run_id}/{snapshot}';
   server.registerResource(
     'run-transcripts',
-    new ResourceTemplate('coval://run-transcripts/{run_id}/{snapshot}', { list: undefined }),
+    new ResourceTemplate(template, { list: undefined }),
     {
       title: 'Complete run transcripts',
       mimeType: 'application/json',
       description: 'Authenticated Default-workspace transcripts with timing, tool ownership and explicit unavailable reasons. Current API reads are checked against the prepared manifest.',
     },
-    async (uri) => {
+    async (uri, { organization }) => {
       try {
+        const client = 'resolve' in access
+          ? await access.resolve(organizationId.parse(organization)) : access;
+        if (!client) throw new TranscriptExportError('Organization unavailable');
         const result = await client.readRunTranscriptExport(uri.toString());
         return { contents: [{ uri: uri.toString(), mimeType: 'application/json', text: result.text }] };
       } catch (error) {
@@ -26,8 +32,8 @@ export function registerTranscriptExports(server: McpServer, client: CovalApiCli
   );
 }
 
-export function registerTranscriptExportTool(server: McpServer, client: CovalApiClient): void {
-  server.registerTool(
+export function registerTranscriptExportTool(server: McpServer, access: Access): void {
+  registerCovalTool(server, access,
     'read_transcript_export',
     {
       ...readOnlyTool('Read a transcript export'),
@@ -39,7 +45,7 @@ export function registerTranscriptExportTool(server: McpServer, client: CovalApi
         expected_version: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional(),
       }).strict(),
     },
-    async ({ uri, offset = 0, max_chars = 4000, expected_version }) => {
+    async (client, { uri, offset = 0, max_chars = 4000, expected_version }) => {
       try {
         if (offset > 0 && !expected_version) throw new TranscriptExportError('Continuation requires the previous version');
         const result = await client.readRunTranscriptExport(uri);

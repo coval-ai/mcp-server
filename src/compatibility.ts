@@ -56,6 +56,9 @@ function rewriteOpenAiMessage(message: unknown): unknown {
       ...(request.params as Record<string, unknown>),
       name: 'consult_sofia',
       arguments: {
+        ...(Object.hasOwn(legacyArguments, 'organization')
+          ? { organization: legacyArguments.organization }
+          : {}),
         ...(typeof legacyArguments.prompt === 'string'
           ? { prompt: legacyArguments.prompt }
           : {}),

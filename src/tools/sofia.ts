@@ -1,6 +1,6 @@
+import { registerCovalTool, type Access } from '../organizations.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { CovalApiClient } from '../client.js';
 import { createSuccessResponse } from '../utils/response.js';
 import { handleApiError } from '../utils/errors.js';
 import { TranscriptExportError, type TranscriptExport } from '../transcript-exports.js';
@@ -49,14 +49,14 @@ const LegacySofiaConsultInputSchema = z.object({
 
 export function registerSofiaTools(
   server: McpServer,
-  client: CovalApiClient,
+  access: Access,
   {
     inputProfile = 'legacy',
   }: {
     inputProfile?: ToolInputProfile;
   } = {},
 ) {
-  server.registerTool(
+  registerCovalTool(server, access,
     'consult_sofia',
     {
       ...readOnlyTool('Consult Sofia'),
@@ -69,7 +69,7 @@ export function registerSofiaTools(
           ? SofiaConsultInputSchema
           : LegacySofiaConsultInputSchema,
     },
-    async (params: {
+    async (client, params: {
       prompt: string;
       conversation?: Array<{ role: 'user' | 'assistant'; content: string }>;
       session_id?: string;

@@ -10,11 +10,15 @@ import {
 import { verifyClerkToken } from '@clerk/mcp-tools/server';
 import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js';
 import cors from 'cors';
+import { rateLimit } from 'express-rate-limit';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import {
   rewriteLegacyToolCalls,
   rewriteOpenAiToolCalls,
 } from './compatibility.js';
+import { oauthDirectory } from './organization-access.js';
+import { connectorOrigin, consentRouter } from './organization-consent.js';
+import { pickerCss, pickerScript } from './organization-page.js';
 import { hasCurrentAuthority } from './current-authority.js';
 import { ManagedApiKeyError, ManagedApiKeyProvider } from './managed-api-key.js';
 import { logServiceStarted, requestCompletionLogger } from './observability.js';
@@ -88,15 +92,16 @@ function validateOrigin(origins: ReadonlySet<string>) {
   };
 }
 
-function oauthIdentity(req: Request): { clerkUserId: string; clerkOrganizationId: string } {
-  const extra = (req as Request & { auth?: AuthInfo }).auth?.extra;
+function oauthIdentity(req: Request) {
+  const auth = (req as Request & { auth?: AuthInfo }).auth;
+  const extra = auth?.extra;
   const clerkUserId = typeof extra?.userId === 'string' ? extra.userId : '';
   const clerkOrganizationId =
     typeof extra?.clerkOrganizationId === 'string' ? extra.clerkOrganizationId : '';
-  if (!clerkUserId || !clerkOrganizationId) {
+  if (!clerkUserId || !clerkOrganizationId || !auth?.clientId) {
     throw new OAuthOrganizationError('OAuth connection must select a Coval organization');
   }
-  return { clerkUserId, clerkOrganizationId };
+  return { clerkUserId, clerkOrganizationId, clientId: auth.clientId };
 }
 
 function protectedResourceMetadataUrl(req: Request): string {
@@ -131,10 +136,12 @@ export async function createRemoteApp(): Promise<express.Express> {
   const origins = allowedOrigins();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use('/mcp', requestCompletionLogger());
-  app.use('/claude/mcp', requestCompletionLogger());
-  app.use('/mcp', validateOrigin(origins));
-  app.use('/claude/mcp', validateOrigin(origins));
+  const endpoints = ['/mcp', '/claude/mcp', '/multi/mcp', '/multi/claude/mcp'];
+  app.use(endpoints, requestCompletionLogger(), validateOrigin(origins));
+  app.get('/organization-picker.css', (_req, res) => { res.type('css').send(pickerCss); });
+  app.get('/organization-picker.js', (_req, res) => { res.type('js').send(pickerScript); });
+  const browserLimit = rateLimit({ windowMs: 60_000, limit: 60, legacyHeaders: false });
+  app.use('/organizations', browserLimit, consentRouter(connectorOrigin()));
   app.use(express.json({ limit: '1mb' }));
   app.use(
     cors({
@@ -180,6 +187,10 @@ export async function createRemoteApp(): Promise<express.Express> {
 
   const authenticate = (req: Request, res: Response, next: NextFunction): void => {
     if (headerValue(req, 'X-API-Key')) {
+      if (req.path.toLowerCase().startsWith('/multi/')) {
+        res.status(401).json({ error: 'Multi-organization connections require OAuth' });
+        return;
+      }
       next();
       return;
     }
@@ -187,23 +198,33 @@ export async function createRemoteApp(): Promise<express.Express> {
   };
 
   const handleMcpRequest =
-    (annotationProfile: ToolAnnotationProfile) => async (req: Request, res: Response) => {
+    (annotationProfile: ToolAnnotationProfile, multi = false) => async (req: Request, res: Response) => {
       let apiKey = headerValue(req, 'X-API-Key');
       let notebookGrant;
+      let organizations;
       try {
-        if (!apiKey) {
+        if (multi || !apiKey) {
           if (!managedKeys.isConfigured()) {
             res.status(503).json({ error: 'OAuth-backed MCP sessions are not configured' });
             return;
           }
           const identity = oauthIdentity(req);
-          notebookGrant = (workspaceId: string) => managedKeys.notebookGrant(
-            identity.clerkOrganizationId, identity.clerkUserId, workspaceId,
-          );
-          apiKey = await managedKeys.getApiKey(
-            identity.clerkOrganizationId,
-            identity.clerkUserId
-          );
+          if (multi) {
+            organizations = await oauthDirectory(
+              identity.clerkUserId, identity.clientId, identity.clerkOrganizationId, connectorOrigin(), managedKeys,
+            );
+            if (!organizations) throw new OAuthOrganizationError('Organization unavailable');
+          } else {
+            notebookGrant = (workspaceId: string) => managedKeys.notebookGrant(
+              identity.clerkOrganizationId, identity.clerkUserId, workspaceId,
+            );
+            apiKey = await managedKeys.getApiKey(identity.clerkOrganizationId, identity.clerkUserId);
+          }
+        }
+        const messages = Array.isArray(req.body) ? req.body : [req.body];
+        if (!multi && messages.some(item => item?.method === 'tools/call' &&
+            Object.hasOwn(item?.params?.arguments ?? {}, 'organization'))) {
+          throw new OAuthOrganizationError('Organization selection requires the multi-organization endpoint');
         }
         const isOpenAi = annotationProfile === 'standard';
         req.body =
@@ -214,6 +235,7 @@ export async function createRemoteApp(): Promise<express.Express> {
           annotationProfile,
           inputProfile: isOpenAi ? 'openai' : 'legacy',
           apiKey,
+          organizations,
           includeSofia: true,
           notebookGrant,
         });
@@ -241,22 +263,32 @@ export async function createRemoteApp(): Promise<express.Express> {
       version: COVAL_MCP_SERVER_VERSION,
     });
   });
-  app.get('/.well-known/oauth-protected-resource', protectedResourceHandlerClerk({
-    service_documentation: 'https://docs.coval.dev',
-    scopes_supported: ['openid', 'profile', 'email', REQUIRED_ORG_SCOPE],
-  }));
-  app.get('/.well-known/oauth-protected-resource/mcp', protectedResourceHandlerClerk({
-    service_documentation: 'https://docs.coval.dev',
-    scopes_supported: ['openid', 'profile', 'email', REQUIRED_ORG_SCOPE],
-  }));
-  app.get('/.well-known/oauth-protected-resource/claude/mcp', protectedResourceHandlerClerk({
-    service_documentation: 'https://docs.coval.dev',
-    scopes_supported: ['openid', 'profile', 'email', REQUIRED_ORG_SCOPE],
-  }));
+  for (const path of ['', ...endpoints]) {
+    app.get('/.well-known/oauth-protected-resource' + path, protectedResourceHandlerClerk({
+      service_documentation: 'https://docs.coval.dev',
+      scopes_supported: ['openid', 'profile', 'email', REQUIRED_ORG_SCOPE],
+    }));
+  }
   app.get('/.well-known/oauth-authorization-server', authServerMetadataHandlerClerk);
 
-  app.all('/mcp', authenticate, handleMcpRequest('standard'));
-  app.all('/claude/mcp', authenticate, handleMcpRequest('claude'));
+  // Limit failed authorization attempts and in-flight requests by peer, without
+  // charging a shared proxy for every successful call by a different user.
+  const authLimit = rateLimit({
+    windowMs: 60_000, limit: 90, skipSuccessfulRequests: true, legacyHeaders: false,
+  });
+  const setupLimit = rateLimit({
+    windowMs: 60_000, limit: 5, legacyHeaders: false,
+    keyGenerator: req => oauthIdentity(req).clerkUserId,
+    skip: req => {
+      const messages = Array.isArray(req.body) ? req.body : [req.body];
+      return !messages.some(item => item?.method === 'tools/call' &&
+        item.params?.name === 'configure_organizations');
+    },
+  });
+  app.all('/mcp', authLimit, authenticate, handleMcpRequest('standard'));
+  app.all('/claude/mcp', authLimit, authenticate, handleMcpRequest('claude'));
+  app.all('/multi/mcp', authLimit, authenticate, setupLimit, handleMcpRequest('standard', true));
+  app.all('/multi/claude/mcp', authLimit, authenticate, setupLimit, handleMcpRequest('claude', true));
 
   // Rejections forwarded from middleware land here (e.g. @clerk/mcp-tools' mcpAuth throws on a
   // malformed Authorization header such as a bare "Bearer") so clients get a terminated JSON

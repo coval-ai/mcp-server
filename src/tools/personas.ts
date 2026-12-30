@@ -1,5 +1,5 @@
+import { registerCovalTool, type Access } from '../organizations.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { CovalApiClient } from '../client.js';
 import {
   ListPersonasInputSchema,
   LegacyListPersonasInputSchema,
@@ -13,14 +13,14 @@ import { readOnlyTool, type ToolInputProfile } from './annotations.js';
 
 export function registerPersonaTools(
   server: McpServer,
-  client: CovalApiClient,
+  access: Access,
   {
     inputProfile = 'legacy',
   }: {
     inputProfile?: ToolInputProfile;
   } = {},
 ) {
-  server.registerTool(
+  registerCovalTool(server, access,
     'list_personas',
     {
       ...readOnlyTool('List personas'),
@@ -31,7 +31,7 @@ export function registerPersonaTools(
           ? ListPersonasInputSchema
           : LegacyListPersonasInputSchema,
     },
-    async (params: ListPersonasInput | LegacyListPersonasInput) => {
+    async (client, params: ListPersonasInput | LegacyListPersonasInput) => {
       try {
         const result = await client.listPersonas(params);
         return createSuccessResponse(result);
@@ -41,7 +41,7 @@ export function registerPersonaTools(
     }
   );
 
-  server.registerTool(
+  registerCovalTool(server, access,
     'get_persona',
     {
       ...readOnlyTool('Get persona'),
@@ -49,7 +49,7 @@ export function registerPersonaTools(
         'Get persona details: voice_name, language_code (BCP-47), background_sound, persona_prompt (behavior), wait_seconds, conversation_initiation (speak_first/wait_for_user).',
       inputSchema: GetPersonaInputSchema,
     },
-    async (params) => {
+    async (client, params) => {
       try {
         const result = await client.getPersona(params.persona_id);
         return createSuccessResponse(result);

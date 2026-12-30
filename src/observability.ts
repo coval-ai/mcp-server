@@ -17,7 +17,7 @@ export type RequestCompletion = RuntimeIdentity & {
   duration_ms: number;
 };
 
-const REMOTE_PATHS = new Set(['/mcp', '/claude/mcp']);
+const REMOTE_PATHS = new Set(['/mcp', '/claude/mcp', '/multi/mcp', '/multi/claude/mcp']);
 const REMOTE_METHODS = new Set(['DELETE', 'GET', 'OPTIONS', 'POST']);
 
 function writeStructuredLog(payload: object): void {

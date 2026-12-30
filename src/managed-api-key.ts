@@ -65,6 +65,7 @@ export class ManagedApiKeyProvider {
   ): Promise<string> {
     const response = await fetch(`${this.apiBaseUrl.replace(/\/$/, '')}/internal/mcp/api-key`, {
       method: 'POST',
+      redirect: 'error',
       headers: {
         'Content-Type': 'application/json',
         'X-Coval-Internal-Api-Key': this.internalApiKey,

@@ -1,4 +1,5 @@
 import {
+  TranscriptExportError,
   prepareTranscriptExport,
   readTranscriptExport,
   type TranscriptApi,
@@ -95,6 +96,7 @@ export class CovalApiClient {
     apiKey: string,
     baseUrl?: string,
     private readonly notebookGrant?: (workspaceId: string) => Promise<SofiaDelegationTokenResponse>,
+    private readonly organization?: string,
   ) {
     this.apiKey = apiKey;
     this.baseUrl = baseUrl || process.env.COVAL_API_BASE_URL || DEFAULT_BASE_URL;
@@ -111,10 +113,19 @@ export class CovalApiClient {
   }
 
   async prepareRunTranscriptExport(runId: string) {
-    return prepareTranscriptExport(this.transcriptApi(), runId);
+    const result = await prepareTranscriptExport(this.transcriptApi(), runId);
+    if (!this.organization) return result;
+    const uri = result.uri.replace('coval://run-transcripts/', `coval://run-transcripts/${this.organization}/`);
+    if (uri.length > 60_000) throw new TranscriptExportError('Transcript export manifest is too large');
+    return { ...result, uri };
   }
 
   async readRunTranscriptExport(uri: string) {
+    if (this.organization) {
+      const prefix = `coval://run-transcripts/${this.organization}/`;
+      if (!uri.startsWith(prefix)) throw new TranscriptExportError('Transcript organization does not match');
+      uri = 'coval://run-transcripts/' + uri.slice(prefix.length);
+    }
     return readTranscriptExport(this.transcriptApi(), uri);
   }
 

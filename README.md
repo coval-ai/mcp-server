@@ -73,6 +73,33 @@ No API key, manual scope list, or `oauth_resource` override is required. See
 [Codex's MCP documentation](https://learn.chatgpt.com/docs/extend/mcp.md) for current client setup
 details.
 
+### Multiple organizations (hosted OAuth)
+
+Add a separate connection to `https://mcp.coval.dev/multi/mcp` or, for Claude,
+`https://mcp.coval.dev/multi/claude/mcp`. For example, in Codex:
+
+```bash
+codex mcp add coval-multi --url https://mcp.coval.dev/multi/mcp
+```
+
+1. Sign in and choose a primary organization. Initially only that organization is available.
+2. Ask the assistant to call `configure_organizations`. Open the ten-minute link yourself, signed in
+   to the same Coval account. Verify the OAuth client ID and primary organization.
+3. Search your memberships, select up to 100 additional organizations, and choose **Save selection**.
+   **Select visible** adds all matches. Clearing the search keeps previous selections.
+4. Ask “List the latest runs in Alpine Studio.” The assistant uses `list_organizations` to search
+   by name, slug or ID, then passes the exact returned `id` as `organization` on each call.
+   For example, `list_runs` takes `{"organization":"org_example","page_size":5}`.
+   This also applies to `consult_sofia`, `generate_notebook` and transcript reads.
+
+[Example organization picker](docs/organization-selection.png)
+
+Selections allow reads and writes within your permissions. They apply across connections for the
+same OAuth client, account and primary organization. To edit them, request another link. To remove
+all additional access across clients, visit [Remove additional access](https://mcp.coval.dev/organizations/revoke).
+Revoke the OAuth connection separately to remove primary access. Membership is checked on each request.
+API keys and the original endpoints stay single-organization.
+
 ## Local installation
 
 ```bash
@@ -200,7 +227,7 @@ Connection options:
 - Local stdio: `npx @coval/mcp-server` with `COVAL_API_KEY`, for service accounts and local
   development.
 
-The hosted connector can access only the Coval organization selected during OAuth consent. Remove
+The standard hosted endpoints use only the organization selected during OAuth consent. Remove
 the connector from the client or revoke its Coval access when it is no longer needed.
 
 ## Development
