@@ -68,7 +68,7 @@ interface SofiaConsultationResponse {
   exports?: TranscriptExportRequest[];
 }
 
-interface SofiaDelegationTokenResponse {
+export interface SofiaDelegationTokenResponse {
   delegation_token: string;
   delegation_url: string;
   expires_at: number;
@@ -91,7 +91,11 @@ export class CovalApiClient {
   private readonly baseUrl: string;
   private readonly apiKey: string;
 
-  constructor(apiKey: string, baseUrl?: string) {
+  constructor(
+    apiKey: string,
+    baseUrl?: string,
+    private readonly notebookGrant?: (workspaceId: string) => Promise<SofiaDelegationTokenResponse>,
+  ) {
     this.apiKey = apiKey;
     this.baseUrl = baseUrl || process.env.COVAL_API_BASE_URL || DEFAULT_BASE_URL;
   }
@@ -682,7 +686,9 @@ export class CovalApiClient {
   }
 
   async generateNotebook(prompt: string, workspaceId: string) {
-    const grant = await this.requestSofiaDelegationToken(undefined, workspaceId);
+    const grant = this.notebookGrant
+      ? await this.notebookGrant(workspaceId)
+      : await this.requestSofiaDelegationToken(undefined, workspaceId);
     if (grant.mode !== 'generate_notebook' || !grant.delegation_token || !grant.delegation_url) {
       throw new CovalApiError('INVALID_DELEGATION', 'Notebook generation is unavailable');
     }
@@ -700,6 +706,10 @@ export class CovalApiClient {
       });
       if (response.ok) {
         const { notebook_id, title, url } = await response.json() as Record<string, unknown>;
+        if (url === null && typeof notebook_id === 'string' && /^[a-zA-Z0-9_-]+$/.test(notebook_id)
+          && typeof title === 'string' && title.trim()) {
+          return { notebook_id, title, url: null };
+        }
         const match = typeof url === 'string' && url.match(
           /^https:\/\/app(?:-staging)?\.coval\.dev\/[a-zA-Z0-9_-]+\/workspace\/([a-zA-Z0-9_-]+)\/home\/notebooks\/([a-zA-Z0-9_-]+)$/,
         );

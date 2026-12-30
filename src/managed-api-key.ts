@@ -1,3 +1,6 @@
+import type { SofiaDelegationTokenResponse } from './client.js';
+import { CovalApiError } from './client.js';
+
 const DEFAULT_API_BASE_URL = 'https://api.coval.dev/v1';
 
 interface ManagedKeyResponse {
@@ -27,6 +30,33 @@ export class ManagedApiKeyProvider {
 
   async getApiKey(clerkOrganizationId: string, clerkUserId: string): Promise<string> {
     return this.fetchApiKey(clerkOrganizationId, clerkUserId);
+  }
+
+  async notebookGrant(
+    clerkOrganizationId: string,
+    clerkUserId: string,
+    workspaceId: string,
+  ): Promise<SofiaDelegationTokenResponse> {
+    const response = await fetch(`${this.apiBaseUrl.replace(/\/$/, '')}/internal/mcp/api-key`, {
+      method: 'POST',
+      redirect: 'error',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Coval-Internal-Api-Key': this.internalApiKey,
+      },
+      body: JSON.stringify({
+        clerk_organization_id: clerkOrganizationId,
+        user_id: clerkUserId,
+        purpose: 'generate_notebook',
+        workspace_id: workspaceId,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) {
+      throw new CovalApiError(response.status === 403 ? 'PERMISSION_DENIED' : 'COVI_UNAVAILABLE',
+        'Notebook authorization failed', undefined, response.status);
+    }
+    return await response.json() as SofiaDelegationTokenResponse;
   }
 
   private async fetchApiKey(

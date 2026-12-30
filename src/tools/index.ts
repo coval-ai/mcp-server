@@ -25,7 +25,6 @@ export function registerAllTools(
     annotationProfile?: ToolAnnotationProfile;
     inputProfile?: ToolInputProfile;
     includeSofia?: boolean;
-    includeNotebooks?: boolean;
   } = {},
 ) {
   const createToolOptions = {
@@ -50,7 +49,7 @@ export function registerAllTools(
   registerReviewTools(server, client);
   registerSchedulingTools(server, client, createToolOptions);
   if (options.includeSofia ?? true) {
-    if (options.includeNotebooks ?? true) registerNotebookTool(server, client, createToolOptions);
+    registerNotebookTool(server, client, createToolOptions);
     registerSofiaTools(server, client, {
       inputProfile: options.inputProfile,
     });

@@ -1,3 +1,4 @@
+import { CovalApiClient } from '../../src/client.js';
 import { jest } from '@jest/globals';
 import { ManagedApiKeyError, ManagedApiKeyProvider } from '../../src/managed-api-key.js';
 
@@ -106,5 +107,42 @@ describe('ManagedApiKeyProvider', () => {
         status: 404,
       }),
     );
+  });
+});
+
+describe('OAuth notebook exchange', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('binds the verified identity and sends only a single-use grant to Sofia', async () => {
+    const receipt = { notebook_id: 'n1', title: 'Review', url: null };
+    const send = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(Response.json({
+        mode: 'generate_notebook', delegation_token: 'single-use',
+        delegation_url: 'https://sofia.example.com/v1/external/delegations',
+      }))
+      .mockResolvedValueOnce(Response.json(receipt));
+    const base = 'https://api.example.com/v1';
+    const provider = new ManagedApiKeyProvider('server-only', base);
+    const client = new CovalApiClient('managed', base,
+      workspace => provider.notebookGrant('org_verified', 'user_verified', workspace));
+    await expect(client.generateNotebook('Review', 'ws')).resolves.toEqual(receipt);
+    expect(send.mock.calls[0]).toEqual([base + '/internal/mcp/api-key', expect.objectContaining({
+      redirect: 'error',
+      body: JSON.stringify({ clerk_organization_id: 'org_verified', user_id: 'user_verified',
+        purpose: 'generate_notebook', workspace_id: 'ws' }),
+    })]);
+    expect(send.mock.calls[1][1]?.headers).toEqual({
+      Authorization: 'Bearer single-use', 'Content-Type': 'application/json',
+    });
+    expect(send.mock.calls[1][1]?.body).toEqual(JSON.stringify({ prompt: 'Review' }));
+  });
+
+  it('never falls back to a managed key after denial', async () => {
+    const send = jest.spyOn(global, 'fetch').mockResolvedValueOnce(new Response(null, { status: 403 }));
+    const provider = new ManagedApiKeyProvider('server-only', 'https://api.example.com/v1');
+    const client = new CovalApiClient('managed', undefined,
+      workspace => provider.notebookGrant('org_verified', 'user_verified', workspace));
+    await expect(client.generateNotebook('Review', 'ws')).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
+    expect(send).toHaveBeenCalledTimes(1);
   });
 });

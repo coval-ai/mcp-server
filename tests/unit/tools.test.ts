@@ -46,14 +46,6 @@ function collectRegistrations(
 }
 
 describe('registerAllTools', () => {
-  it('keeps consultation available when notebook writes are disabled', () => {
-    const names: string[] = [];
-    const server = { registerTool: (name: string) => names.push(name) } as unknown as McpServer;
-    registerAllTools(server, new CovalApiClient('example-key'), { includeNotebooks: false });
-    expect(names).toContain('consult_sofia');
-    expect(names).not.toContain('generate_notebook');
-  });
-
   it('defaults unspecified callers such as stdio to standard annotations', () => {
     const { registrations } = collectRegistrations();
 

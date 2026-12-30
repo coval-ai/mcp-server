@@ -332,6 +332,18 @@
         "destructive_justification": "Does not delete, overwrite, or change the selected report."
       }
     },
+    "generate_notebook": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Saves a new notebook in the selected workspace.",
+        "open_world_justification": "The notebook is private to its owner and the operation cannot share it.",
+        "destructive_justification": "Existing notebooks are unchanged."
+      }
+    },
     "create_report": {
       "annotations": {
         "readOnlyHint": false,

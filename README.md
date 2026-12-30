@@ -184,12 +184,12 @@ Once connected, you can ask Claude things like:
 
 For a saved notebook, call `generate_notebook` with a `workspace_id` and a standalone
 `prompt` such as “Compare the two latest runs for agent A and explain the largest changes.”
-Use a user API key with `sofia:read` and `sofia-artifacts:write` and access to that workspace.
+Connect with OAuth or use a user API key with `sofia:read` and `sofia-artifacts:write` and access to that workspace.
 The result includes `notebook_id`, `title`, and a private `url`. Each call creates a new notebook.
 If the connection times out, check Notebooks before retrying. The tool never schedules or shares it.
 
 Notebook generation is available with a user API key over stdio or remote HTTP.
-OAuth sessions support `consult_sofia` but omit `generate_notebook`.
+Hosted OAuth uses your signed-in identity and organization. If the app link is unavailable, `url` is null and you can locate the saved notebook by title in the selected workspace.
 
 Connection options:
 
